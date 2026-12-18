@@ -1,0 +1,24 @@
+name: AirBridge R2 firmware audit
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  analyze:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parser tests
+        run: python3 -m unittest -v
+      - name: Install firmware inspection tool
+        run: brew install blacktop/tap/ipsw
+      - name: Compare exact firmware versions
+        run: bash firmware-reports.sh
+      - name: Save metadata only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: airbridge-r2-metadata
+          path: reports/*.json
+          if-no-files-found: warn
