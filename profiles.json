@@ -1,0 +1,26 @@
+{
+  "target": {
+    "version": "12.5.8",
+    "build": "16H88",
+    "product": "iPad4,1",
+    "board": "j71ap",
+    "chip": "0x8960",
+    "board_id": "0x10",
+    "dmg": "038-87004-062.dmg",
+    "ipsw_url": "https://updates.cdn-apple.com/2026WinterFCS/fullrestores/047-28446/9ED122D9-755C-403E-B95E-7C36998B9838/iPad_64bit_12.5.8_16H88_Restore.ipsw",
+    "ipsw_sha256": "8d0c6a232e720246d8b699bfe2240833560221e8a4bf10fcb707b73be412b5f3",
+    "paths_sha256": "2816a25e74c3eab1c3a6bca47a4aa093de6ee965daf1b5dfb65273a466b199ff"
+  },
+  "donor": {
+    "version": "13.1",
+    "build": "17A844",
+    "product": "iPad5,3",
+    "board": "j81ap",
+    "chip": "0x7001",
+    "board_id": "0x06",
+    "dmg": "048-95869-019.dmg",
+    "ipsw_url": "https://updates.cdn-apple.com/2019FallFCS/fullrestores/091-99503/DCBD0A9C-D986-11E9-BB0A-9520DCDBD6A3/iPad_64bit_TouchID_13.1_17A844_Restore.ipsw",
+    "ipsw_sha256": "5e5eda01f7711db23e9c8f0924e3abdd3627ce7e13e77b885b135bae5ce0ac3b",
+    "paths_sha256": "6d741d90c3bfce9ba27af33ef31e55c8b6451bea1335961ce6228be5af29ab03"
+  }
+}

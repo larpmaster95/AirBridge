@@ -1,0 +1,115 @@
+{
+  "refract": {
+    "zip_comment": "cec737a2014805283a64b85cde1135b9ac66b6f9",
+    "ios13_version": "13.7",
+    "ios13_build": "17H35",
+    "devices": {
+      "j81": {
+        "model": "j81ap",
+        "product": "iPad5,3",
+        "soc": "t7001",
+        "systems": [
+          "macos12"
+        ],
+        "graphics_sources": {
+          "macos12": "j81"
+        }
+      },
+      "n56": {
+        "model": "n56ap",
+        "product": "iPhone7,1",
+        "soc": "t7000",
+        "systems": [
+          "ios13",
+          "ios14",
+          "ios15",
+          "ios16"
+        ]
+      },
+      "n61": {
+        "model": "n61ap",
+        "product": "iPhone7,2",
+        "soc": "t7000",
+        "systems": [
+          "ios13",
+          "ios14",
+          "ios15",
+          "ios16"
+        ]
+      }
+    },
+    "j71_ios13_profile": false,
+    "kcversion_j72_mentions": [
+      2
+    ]
+  },
+  "firmware": {
+    "target": {
+      "board": "j71ap",
+      "product": "iPad4,1",
+      "chip": "0x8960",
+      "build": "16H88",
+      "version": "12.5.8",
+      "dmg": "038-87004-062.dmg",
+      "graphics_cache_paths": [
+        "/System/Library/Extensions/AGXGLDriver.bundle/AGXGLDriver",
+        "/System/Library/Extensions/AGXGLTelemetry.bundle/AGXGLTelemetry",
+        "/System/Library/Extensions/AGXMetalA7.bundle/AGXMetalA7"
+      ],
+      "graphics_imports_available": false
+    },
+    "donor": {
+      "board": "j81ap",
+      "product": "iPad5,3",
+      "chip": "0x7001",
+      "build": "17A844",
+      "version": "13.1",
+      "dmg": "048-95869-019.dmg",
+      "graphics_cache_paths": [
+        "/System/Library/Extensions/AGXMetalA8.bundle/AGXMetalA8",
+        "/System/Library/Extensions/AGXMetalA8X.bundle/AGXMetalA8X"
+      ],
+      "graphics_imports_available": false
+    }
+  },
+  "framework_export_changes": {
+    "Metal": {
+      "shared_exports": 544,
+      "only_in_12": [
+        "_MTLUseInterpose",
+        "_OBJC_IVAR_$_MTLCaptureManager._defaultCaptureScope",
+        "_OBJC_IVAR_$_MTLCaptureManager._isCapturing",
+        "_OBJC_IVAR_$_MTLCaptureScope._label",
+        "_OBJC_IVAR_$_MTLIOAccelFence._label",
+        "_OBJC_IVAR_$__MTLCommandBuffer._label",
+        "_OBJC_IVAR_$__MTLCommandEncoder._label",
+        "_OBJC_IVAR_$__MTLFunction._label",
+        "_OBJC_IVAR_$__MTLIndirectArgumentEncoder._label",
+        "_OBJC_IVAR_$__MTLParallelRenderCommandEncoder._label"
+      ],
+      "only_in_13_count": 144
+    },
+    "IOSurface": {
+      "shared_exports": 443,
+      "only_in_12": [],
+      "only_in_13_count": 64
+    },
+    "QuartzCore": {
+      "shared_exports": 812,
+      "only_in_12": [
+        "_CAImageQueueGetFramebufferID",
+        "_OBJC_CLASS_$_CALight",
+        "_OBJC_METACLASS_$_CALight",
+        "_QuartzCoreZoneIntrospection",
+        "_kCALightTypeAmbient",
+        "_kCALightTypeDirectional",
+        "_kCALightTypePoint",
+        "_kCALightTypeSpot"
+      ],
+      "only_in_13_count": 89
+    }
+  },
+  "limitation": "These export changes are candidates. The R2 reports contain no per-driver import tables.",
+  "native_driver_import_comparison": "pending raw caches",
+  "device_boot_tested": false
+}
