@@ -1,0 +1,131 @@
+{
+  "rows": [
+    {
+      "target": "12",
+      "frame_bytes": 512,
+      "imports": [
+        "___stack_chk_fail",
+        "___stack_chk_guard",
+        "_ab_frame_observe"
+      ],
+      "stack_helper_referenced": false
+    },
+    {
+      "target": "12",
+      "frame_bytes": 4096,
+      "imports": [
+        "___stack_chk_fail",
+        "___stack_chk_guard",
+        "_ab_frame_observe"
+      ],
+      "stack_helper_referenced": false
+    },
+    {
+      "target": "12",
+      "frame_bytes": 8192,
+      "imports": [
+        "___stack_chk_fail",
+        "___stack_chk_guard",
+        "_ab_frame_observe"
+      ],
+      "stack_helper_referenced": false
+    },
+    {
+      "target": "12",
+      "frame_bytes": 16384,
+      "imports": [
+        "___stack_chk_fail",
+        "___stack_chk_guard",
+        "_ab_frame_observe"
+      ],
+      "stack_helper_referenced": false
+    },
+    {
+      "target": "12",
+      "frame_bytes": 32768,
+      "imports": [
+        "___stack_chk_fail",
+        "___stack_chk_guard",
+        "_ab_frame_observe"
+      ],
+      "stack_helper_referenced": false
+    },
+    {
+      "target": "12",
+      "frame_bytes": 65536,
+      "imports": [
+        "___stack_chk_fail",
+        "___stack_chk_guard",
+        "_ab_frame_observe"
+      ],
+      "stack_helper_referenced": false
+    },
+    {
+      "target": "13",
+      "frame_bytes": 512,
+      "imports": [
+        "___stack_chk_fail",
+        "___stack_chk_guard",
+        "_ab_frame_observe"
+      ],
+      "stack_helper_referenced": false
+    },
+    {
+      "target": "13",
+      "frame_bytes": 4096,
+      "imports": [
+        "___chkstk_darwin",
+        "___stack_chk_fail",
+        "___stack_chk_guard",
+        "_ab_frame_observe"
+      ],
+      "stack_helper_referenced": true
+    },
+    {
+      "target": "13",
+      "frame_bytes": 8192,
+      "imports": [
+        "___chkstk_darwin",
+        "___stack_chk_fail",
+        "___stack_chk_guard",
+        "_ab_frame_observe"
+      ],
+      "stack_helper_referenced": true
+    },
+    {
+      "target": "13",
+      "frame_bytes": 16384,
+      "imports": [
+        "___chkstk_darwin",
+        "___stack_chk_fail",
+        "___stack_chk_guard",
+        "_ab_frame_observe"
+      ],
+      "stack_helper_referenced": true
+    },
+    {
+      "target": "13",
+      "frame_bytes": 32768,
+      "imports": [
+        "___chkstk_darwin",
+        "___stack_chk_fail",
+        "___stack_chk_guard",
+        "_ab_frame_observe"
+      ],
+      "stack_helper_referenced": true
+    },
+    {
+      "target": "13",
+      "frame_bytes": 65536,
+      "imports": [
+        "___chkstk_darwin",
+        "___stack_chk_fail",
+        "___stack_chk_guard",
+        "_ab_frame_observe"
+      ],
+      "stack_helper_referenced": true
+    }
+  ],
+  "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.5)\nTarget: arm64-apple-darwin24.6.0\nThread model: posix\nInstalledDir: /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+  "limit": "Compile-only output. No proof of donor call ABI or on-device stack behavior."
+}

@@ -1,0 +1,6 @@
+{
+  "source":"User supplied R8 screenshot and stack-report.json, December 19 2026",
+  "device":"iPad4,1","darwin":"18.7.0",
+  "baseline_visible":{"tests":36,"failures":0,"deployment_target":"not visible in crop"},
+  "direct_audit":{"direct":0,"global_only":0,"not_found":28,"indeterminate":0,"controls_ok":5,"controls_failed":0}
+}
