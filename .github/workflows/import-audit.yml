@@ -1,0 +1,24 @@
+name: AirBridge R4 boot-component import audit
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: macos-15
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parser tests
+        run: python3 -m unittest -v
+      - name: Install firmware inspection tool
+        run: brew install blacktop/tap/ipsw
+      - name: Extract and compare import metadata
+        run: bash firmware-imports.sh
+      - name: Save metadata only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: airbridge-r4-import-metadata
+          path: reports/*.json
+          if-no-files-found: warn
