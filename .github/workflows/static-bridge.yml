@@ -1,0 +1,19 @@
+name: AirBridge R5.1 static ABI bridge
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parser tests
+        run: python3 -m unittest -v
+      - name: Build and verify self-contained native tests
+        run: bash build-static.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: airbridge-r51-static
+          path: out-static/
