@@ -1,0 +1,28 @@
+name: AirBridge R3 native probe
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Local self-test
+        run: |
+          cc -std=c11 -Wall -Wextra -O2 probe.c compat.c -o /tmp/airbridge-host
+          /tmp/airbridge-host --self-test
+      - name: Compile plain ARM64 for iOS 12
+        run: |
+          mkdir -p out
+          xcrun --sdk iphoneos clang -arch arm64 -miphoneos-version-min=12.0 -std=c11 -O2 -Wall -Wextra probe.c compat.c -o out/airbridge-r3
+          python3 verify_build.py out/airbridge-r3
+          codesign --force --sign - out/airbridge-r3
+          codesign --verify out/airbridge-r3
+          shasum -a 256 out/airbridge-r3 > out/SHA256SUMS.txt
+          xcrun otool -L out/airbridge-r3 > out/dependencies.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: airbridge-r3-arm64
+          path: out/
