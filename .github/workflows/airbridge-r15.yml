@@ -1,0 +1,27 @@
+name: AirBridge R15 J71 bundles
+"on":
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test readers and workflow with fixtures
+        run: python3 -m unittest -v test_r15 test_r14 test_airbridge test_cacheabi test_importaudit test_frameworkgraph
+      - name: Inspect original 16H88 and 17A844 volumes read-only
+        run: python3 ci15.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: airbridge-r15-j71
+          path: |
+            r15-result/j71-bundles.json
+            r15-result/summary.md
+          if-no-files-found: error
