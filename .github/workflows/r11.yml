@@ -1,0 +1,25 @@
+name: AirBridge R11 locale compatibility
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  portable:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest -v
+      - name: Compare original fallback with host libc
+        run: |
+          cc -std=c11 -O2 -Wall -Wextra -Werror compat_rpmatch.c r11_locale_test.c -ldl -o /tmp/airbridge-r11
+          /tmp/airbridge-r11 --reference
+  native:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash build-r11.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: airbridge-r11-arm64
+          path: out-r11/
