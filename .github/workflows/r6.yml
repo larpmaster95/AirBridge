@@ -1,0 +1,19 @@
+name: AirBridge R6 native bridge
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Offline tests
+        run: python3 -m unittest -v
+      - name: Build and verify native ARM64 targets
+        run: bash build-r6.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: airbridge-r6-arm64
+          path: out-r6/
