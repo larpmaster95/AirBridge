@@ -1,0 +1,52 @@
+{
+  "source": "User-supplied R6 physical iPad screenshots, December 19 2026; manually transcribed summary",
+  "device": "iPad4,1",
+  "darwin": "18.7.0",
+  "ios": "12.5.8",
+  "r6_ios12": {
+    "tests": 30,
+    "failures": 0
+  },
+  "r6_ios13": {
+    "tests": 30,
+    "failures": 0
+  },
+  "audit": {
+    "provider": 0,
+    "global_only": 0,
+    "not_found": 28,
+    "unknown": 0,
+    "controls_ok": 2,
+    "controls_failed": 0
+  },
+  "observed_not_found": [
+    "___chkstk_darwin",
+    "__xpc_dictionary_extract_mach_send",
+    "__xpc_fd_get_port",
+    "_coalition_ledger_set_logical_writes_limit",
+    "_kpersona_find_by_type",
+    "_launch_perfcheck_property_endpoint_active",
+    "_launch_perfcheck_property_endpoint_event",
+    "_launch_perfcheck_property_endpoint_name",
+    "_launch_perfcheck_property_endpoint_needs_activation",
+    "_launch_perfcheck_property_endpoints",
+    "_os_variant_check",
+    "_os_variant_is_darwinos",
+    "_posix_spawn_file_actions_add_fileportdup2_np",
+    "_posix_spawnattr_set_gid_np",
+    "_posix_spawnattr_set_groups_np",
+    "_posix_spawnattr_set_jetsam_ttr_np",
+    "_posix_spawnattr_set_login_np",
+    "_posix_spawnattr_set_registered_ports_np",
+    "_posix_spawnattr_set_uid_np",
+    "_xpc_exit_reason_get_label",
+    "_xpc_mach_send_create_with_disposition",
+    "_xpc_receive_mach_msg",
+    "_xpc_type_get_name",
+    "_objc_opt_class",
+    "_objc_opt_isKindOfClass",
+    "_objc_opt_new",
+    "_objc_opt_respondsToSelector",
+    "_objc_opt_self"
+  ]
+}
