@@ -1,0 +1,15 @@
+{
+  "target": "iPad4,1",
+  "host_os": "iOS 12.5.8",
+  "kernel": "Darwin 18.7.0",
+  "r9": {
+    "status": "user_reported_pass",
+    "targets": ["12.0", "13.1"],
+    "assertions_per_target": 118,
+    "independent_device_log_available": false
+  },
+  "r10": {"windows_integrity": "user_reported_pass", "boot_gate": "BLOCKED"},
+  "r11": {"new_candidate": "_rpmatch", "scope": "application-local", "device_result": "pending"},
+  "unresolved_selected_system_candidates": 22,
+  "boot_gate": "BLOCKED"
+}
