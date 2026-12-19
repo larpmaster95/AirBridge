@@ -1,0 +1,35 @@
+name: AirBridge R14 J71 graphics
+"on":
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  desktop:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest -v test_r14
+  graphics:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m unittest -v test_r14 test_airbridge test_cacheabi test_importaudit test_frameworkgraph
+      - name: Install shared cache reader
+        run: brew install blacktop/tap/ipsw
+      - name: Compare native graphics imports using the two original caches
+        run: python3 ci_graphics.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: airbridge-r14-j71
+          path: |
+            r14-result/j71-graphics.json
+            r14-result/summary.md
+          if-no-files-found: error
