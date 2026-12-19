@@ -1,0 +1,32 @@
+name: AirBridge R8 ABI investigation
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Offline tests
+        run: python3 -m unittest -v
+      - name: Build standalone diagnostics and compiler matrix
+        run: bash build-r8.sh
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: airbridge-r8-arm64
+          path: out-r8/
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: airbridge-r8-diagnostics
+          path: |
+            out-r8/**/*.txt
+            out-r8/**/*.json
+            out-r8/**/*.s
+            out-r7/**/*.txt
+            out-r7/**/*.tsv
+            out-r7/**/*.json
+          if-no-files-found: warn
