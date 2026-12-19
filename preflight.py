@@ -43,9 +43,12 @@ def verify_xpc_log(text, minimum):
     return True
 
 def staged_entry(root, name):
-    # Never follow a symlink outside the supplied offline directory.
-    path=root/name.lstrip("/")
+    # Canonicalize both operands before checking containment. On macOS
+    # temporary directories may be exposed through /var -> /private/var.
+    # Never open a file whose resolved path lies outside the offline root.
     try:
+        root=pathlib.Path(root).resolve(strict=True)
+        path=root/name.lstrip("/")
         resolved=path.resolve(strict=True)
     except (OSError,RuntimeError):
         return {"path":name,"state":"not_separately_found"}

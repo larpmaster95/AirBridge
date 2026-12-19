@@ -48,6 +48,25 @@ class R7Tests(unittest.TestCase):
             self.assertEqual(staged_entry(root,"/usr/lib")["state"],"outside_staging_root")
             self.assertEqual(staged_entry(root,"/missing")["state"],"not_separately_found")
             self.assertEqual(build_report(root)["boot_gate"],"BLOCKED")
+    def test_staging_alias_root(self):
+        # Reproduce macOS /var -> /private/var on any POSIX host.
+        with tempfile.TemporaryDirectory() as d:
+            parent=pathlib.Path(d)
+            real=parent/"canonical"
+            real.mkdir()
+            (real/"sbin").mkdir()
+            (real/"sbin/launchd").write_text("not a Mach-O")
+            alias=parent/"alias"
+            alias.symlink_to(real,target_is_directory=True)
+            self.assertEqual(staged_entry(alias,"/sbin/launchd")["state"],"separate_file")
+            # A path with a matching prefix but outside the root stays blocked.
+            other=parent/"canonical-outside"
+            other.mkdir()
+            (other/"example").write_text("outside")
+            (real/"escape").symlink_to(other,target_is_directory=True)
+            self.assertEqual(staged_entry(alias,"/escape/example")["state"],"outside_staging_root")
+            self.assertEqual(staged_entry(alias,"/missing")["state"],"not_separately_found")
+
     def test_root_rejected(self):
         with self.assertRaises(ValueError): build_report("/")
 class ReferenceTests(unittest.TestCase):
