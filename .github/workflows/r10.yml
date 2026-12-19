@@ -1,0 +1,50 @@
+name: AirBridge R10 offline research image
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline-windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Portable snapshot and ISO tests
+        run: python -m unittest -v test_r9 test_r10
+  build:
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Offline checks
+        run: python3 -m unittest -v
+      - name: Build original native diagnostics
+        run: bash build-r9.sh
+      - name: Build non-bootable research ISO
+        run: |
+          mkdir -p out-r10
+          python3 r10_builder.py build --artifact-dir out-r9 --output out-r10/AirBridge-R10-research.iso > out-r10/build-report.json
+          python3 r10_builder.py verify out-r10/AirBridge-R10-research.iso > out-r10/verify-report.json
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: airbridge-r10-research
+          path: out-r10/
+  verify-windows:
+    needs: [build, offline-windows]
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: airbridge-r10-research
+          path: out-r10
+      - name: Independently verify the image on Windows
+        run: python r10_builder.py verify out-r10/AirBridge-R10-research.iso
