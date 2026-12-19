@@ -1,44 +1,41 @@
-# AirBridge R2 — firmware ABI audit
-An experimental research tool for the original iPad Air. **Not a port, kernel patch, jailbreak, or installer.** No system files on your iPad are modified. No Apple firmware binaries are included.
+# AirBridge R3 — native runtime compatibility probe
 
-## Confirmed from the R1 report
-- iPad4,1 / J71AP; ARM64 Apple A7; iOS 12.5.8 (16H88).
-- Darwin 18.7.0; XNU 4903.272.5; ARM64_S5L8960X.
-- 1021313024 bytes RAM (reported by OS), 16384-byte userspace pages.
-- 1267187712-byte plain ARM64 dyld cache; ARM64e cache not present.
-- otool and nm installed; Python and clang absent on the iPad.
+Target: iPad4,1 (J71AP, A7), iOS 12.5.8 / 16H88, Darwin 18.7.0.
+Donor: iPad5,3, iPadOS 13.1 / 17A844.
 
-Initial donor candidate: iPad Air 2 Wi-Fi, iPad5,3, iPadOS 13.1 (17A844). The donor is archive-only, never flash it. Apple documents 16 KB virtual pages on A7 and A8 in later releases, but the physical page size and kernel ABI must not be inferred from this alone.
+This release is based on the real R2 firmware metadata. It is not a firmware, jailbreak, system patch, or bootable port. No proprietary firmware binaries are included. It does not replace or inject into any system process.
 
-## Recommended: run the GitHub Actions comparison
-1. Extract this archive. Put the *contents* of AirBridge-R2 into a new private GitHub repository (including hidden .github directory).
-2. In Actions, select **AirBridge R2 firmware audit**, then Run workflow.
-3. After it finishes, download **airbridge-r2-metadata**. Send the metadata ZIP back for analysis. No Apple firmware is uploaded.
-4. If it fails, send the exact Actions log. Extraction depends on the current ipsw utility, the Apple CDN, free runner disk space and firmware DMG handling. This workflow is not yet live-tested.
+## R2 findings
+- Target cache: 1413 image paths. Donor cache: 1730.
+- 1310 shared paths; 420 donor-only; 103 target-only.
+- 15 compared libraries: 15348 shared export names, 1689 donor-only, 403 target-only (counts of library/name pairs).
+- 61 donor-only names in libsystem_kernel.dylib. These are exported functions, not a measured count of new kernel syscalls.
+- Many are private Mach interfaces, networking or process/memory-management interfaces. Do not implement them as unconditional success or substitute guessed ABI.
+- UIKit had no direct export trie in both reports, and one IOKit alias was absent. Neither is evidence of incompatibility.
+- Candidate library set: kernel, libc, pthread, platform, dyld, dispatch and objc. 133 donor-only lookups plus 9 shared positive controls.
 
-The workflow downloads the two public Apple IPSWs sequentially, verifies known SHA-256 digests, extracts plain ARM64 dyld caches with the documented ipsw CLI, scans 17 core library paths and saves JSON only. It deletes each temporary firmware/cache after use. Downloads total several GB on the runner, not on your iPad. The tool uses current Homebrew ipsw; this dependency may change.
+## Build the native probe
+1. Copy the files and the hidden .github directory to the root of your existing AirBridge GitHub repository, preserving older workflows if wanted.
+2. Select Actions > AirBridge R3 native probe > Run workflow.
+3. Download the airbridge-r3-arm64 artifact and extract it.
 
-## Optional: target-side metadata
-Copy ipad_r2.sh to your iPad and, from its directory in your terminal, run:
+The workflow builds a plain ARM64 Mach-O with iOS 12.0 minimum deployment, checks the minimum OS and architecture, and applies an ordinary ad-hoc signature without special entitlements. This is not an App Store package. An existing jailbroken environment may or may not permit executing it. If your environment rejects it, stop and send the exact error; do not change device trust or security settings solely for this probe.
+
+## Run on the iPad
+Transfer only the airbridge-r3 executable from the build artifact to a normal user-writable directory on your iPad, using your usual transfer method. Do not put it in /System, /usr or other system directories. Open your terminal in that directory:
 ```sh
-sh ipad_r2.sh > airbridge-target.txt
+chmod +x airbridge-r3
+./airbridge-r3 --self-test
+./airbridge-r3 > airbridge-r3-result.txt
 ```
-Review the file and share it if desired. This reads headers, dependencies and undefined symbol names from dyld, launchd and SpringBoard using existing otool/nm, without executing any of those binaries or requiring root/clang/Python. Missing or stripped symbols may be normal. The report may be long; send the text file rather than photos.
+The first run verifies the app-local time fallback. The second reports runtime symbol lookup results from the *existing* libraries, without calling the unknown/private interfaces. It uses dlopen/dlsym and positive controls, and distinguishes an unavailable library from a missing symbol. Shared controls may still fail when symbol resolution or re-exports differ. It never prints memory addresses, device identifiers, account data, or personal files. Running it as the ordinary terminal user is sufficient. Review the output and send it back. The optional --verbose flag lists each symbol lookup.
 
-## Local offline mode (Python 3.9+)
-If you already have extracted and legally obtained legacy plain ARM64 cache files on your computer:
+## First compatibility implementation
+compat.c contains ab_timespec_get: an app-local UTC C11-style clock helper using clock_gettime(CLOCK_REALTIME), already present in the iOS 12 cache. It returns the requested supported base on success and zero on unsupported base or failure. This is a genuine small fallback for one donor-only libc export; it is deliberately namespaced rather than overriding Apple's libc. The host self-test checks valid time/nanoseconds and invalid inputs. It cannot fix arbitrary iOS 13 apps yet, and it does not claim to implement any new kernel syscall.
+
+## Reproducibility and limitations
+candidates.h was generated from the supplied R2 artifact. To regenerate from your own original report:
 ```sh
-python3 cacheabi.py scan /path/to/target/dyld_shared_cache_arm64 > target.json
-python3 cacheabi.py scan /path/to/donor/dyld_shared_cache_arm64 > donor.json
-python3 cacheabi.py compare target.json donor.json > compatibility.json
+python3 generate_candidates.py path/to/airbridge-r2-metadata.zip
 ```
-The parser checks legacy mappings, LC_DYLD_INFO(_ONLY) or LC_DYLD_EXPORTS_TRIE and export-trie nodes. Each library result records whether it was found, parsed or unsupported. Exports include terminal names, not re-export resolution or signatures. A donor-only symbol is a candidate for investigation, not a confirmed missing syscall or required compatibility shim. Only matching successfully parsed paths are compared. ABI changes, private IPC, Mach messages, hardware driver interactions and ARM64 instruction compatibility remain unresolved.
-
-Older R1 IPSW/Mach-O/cache inventory commands remain available in airbridge.py. Run `python3 -m unittest -v` on the computer.
-
-## Sources
-- https://ipsw.me/download/iPad4,1/16H88/
-- https://www.ipsw.io/download/iPad5,3/17A844
-- https://developer.apple.com/library/archive/documentation/Performance/Conceptual/ManagingMemory/Articles/AboutMemory.html
-- https://blacktop.github.io/ipsw/docs/guides/extract/
-- https://github.com/apple-oss-distributions/dyld/blob/main/include/mach-o/dyld_cache_format.h
+The generator validates the exact device/build pair, matching caches, and consistency between the per-cache and comparison reports. An ordinary Linux host compile with strict warnings passed, as did the fallback self-test and unavailable-library reporting. The macOS iOS cross-build and A7 execution have not yet been run here. Dlsym visibility is not proof of behavioral compatibility. No iOS 13 donor binaries have been executed. We still need donor import/ABI and private IPC analysis before attempting a hybrid boot.
