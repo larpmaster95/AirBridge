@@ -1,0 +1,20 @@
+name: AirBridge R5 SpringBoard framework audit
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  graph:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest -v
+      - run: brew install blacktop/tap/ipsw
+      - run: bash framework-audit.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: airbridge-r5-framework
+          path: reports/*.json
+          if-no-files-found: warn

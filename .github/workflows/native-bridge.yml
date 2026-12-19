@@ -1,0 +1,19 @@
+name: AirBridge R5 app-local ABI bridge
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parser regression tests
+        run: python3 -m unittest -v
+      - name: Build ARM64 test library and consumers
+        run: bash build-native.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: airbridge-r5-native
+          path: out/
