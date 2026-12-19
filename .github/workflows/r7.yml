@@ -1,0 +1,32 @@
+name: AirBridge R7 XPC and image preflight
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Offline parser and preflight tests
+        run: python3 -m unittest -v
+      - name: Native reference and ARM64 tests
+        run: bash build-r7.sh
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: airbridge-r7-arm64
+          path: out-r7/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: airbridge-r7-diagnostics
+          path: |
+            out-r7/**/*.txt
+            out-r7/**/*.tsv
+            out-r7/**/*.json
+            out-r7/**/*.s
+            out-r7/**/*.h
+          if-no-files-found: warn
