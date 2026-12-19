@@ -1,0 +1,265 @@
+{
+  "source": "R4 donor/target resolution and R5 SpringBoard import metadata, R2 export names; not terminal bind evidence",
+  "controls": {
+    "/usr/lib/libobjc.A.dylib": "_object_getClass",
+    "/usr/lib/system/libcompiler_rt.dylib": "___udivti3",
+    "/usr/lib/system/libsystem_darwin.dylib": "_os_variant_has_internal_content",
+    "/usr/lib/system/libsystem_kernel.dylib": "_close",
+    "/usr/lib/system/libxpc.dylib": "_xpc_array_create"
+  },
+  "rows": [
+    {
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "name": "___chkstk_darwin",
+      "origins": [
+        "launchd"
+      ],
+      "donor_declared_in": "/usr/lib/system/libcompiler_rt.dylib",
+      "evidence": "R4 donor launchd import resolution"
+    },
+    {
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "name": "__xpc_dictionary_extract_mach_send",
+      "origins": [
+        "launchd"
+      ],
+      "donor_declared_in": "/usr/lib/system/libxpc.dylib",
+      "evidence": "R4 donor launchd import resolution"
+    },
+    {
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "name": "__xpc_fd_get_port",
+      "origins": [
+        "launchd"
+      ],
+      "donor_declared_in": "/usr/lib/system/libxpc.dylib",
+      "evidence": "R4 donor launchd import resolution"
+    },
+    {
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "name": "_coalition_ledger_set_logical_writes_limit",
+      "origins": [
+        "launchd"
+      ],
+      "donor_declared_in": "/usr/lib/system/libsystem_kernel.dylib",
+      "evidence": "R4 donor launchd import resolution"
+    },
+    {
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "name": "_kpersona_find_by_type",
+      "origins": [
+        "launchd"
+      ],
+      "donor_declared_in": "/usr/lib/system/libsystem_kernel.dylib",
+      "evidence": "R4 donor launchd import resolution"
+    },
+    {
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "name": "_launch_perfcheck_property_endpoint_active",
+      "origins": [
+        "launchd"
+      ],
+      "donor_declared_in": "/usr/lib/system/libxpc.dylib",
+      "evidence": "R4 donor launchd import resolution"
+    },
+    {
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "name": "_launch_perfcheck_property_endpoint_event",
+      "origins": [
+        "launchd"
+      ],
+      "donor_declared_in": "/usr/lib/system/libxpc.dylib",
+      "evidence": "R4 donor launchd import resolution"
+    },
+    {
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "name": "_launch_perfcheck_property_endpoint_name",
+      "origins": [
+        "launchd"
+      ],
+      "donor_declared_in": "/usr/lib/system/libxpc.dylib",
+      "evidence": "R4 donor launchd import resolution"
+    },
+    {
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "name": "_launch_perfcheck_property_endpoint_needs_activation",
+      "origins": [
+        "launchd"
+      ],
+      "donor_declared_in": "/usr/lib/system/libxpc.dylib",
+      "evidence": "R4 donor launchd import resolution"
+    },
+    {
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "name": "_launch_perfcheck_property_endpoints",
+      "origins": [
+        "launchd"
+      ],
+      "donor_declared_in": "/usr/lib/system/libxpc.dylib",
+      "evidence": "R4 donor launchd import resolution"
+    },
+    {
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "name": "_os_variant_check",
+      "origins": [
+        "launchd"
+      ],
+      "donor_declared_in": "/usr/lib/system/libsystem_darwin.dylib",
+      "evidence": "R4 donor launchd import resolution"
+    },
+    {
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "name": "_os_variant_is_darwinos",
+      "origins": [
+        "launchd"
+      ],
+      "donor_declared_in": "/usr/lib/system/libsystem_darwin.dylib",
+      "evidence": "R4 donor launchd import resolution"
+    },
+    {
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "name": "_posix_spawn_file_actions_add_fileportdup2_np",
+      "origins": [
+        "launchd"
+      ],
+      "donor_declared_in": "/usr/lib/system/libsystem_kernel.dylib",
+      "evidence": "R4 donor launchd import resolution"
+    },
+    {
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "name": "_posix_spawnattr_set_gid_np",
+      "origins": [
+        "launchd"
+      ],
+      "donor_declared_in": "/usr/lib/system/libsystem_kernel.dylib",
+      "evidence": "R4 donor launchd import resolution"
+    },
+    {
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "name": "_posix_spawnattr_set_groups_np",
+      "origins": [
+        "launchd"
+      ],
+      "donor_declared_in": "/usr/lib/system/libsystem_kernel.dylib",
+      "evidence": "R4 donor launchd import resolution"
+    },
+    {
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "name": "_posix_spawnattr_set_jetsam_ttr_np",
+      "origins": [
+        "launchd"
+      ],
+      "donor_declared_in": "/usr/lib/system/libsystem_kernel.dylib",
+      "evidence": "R4 donor launchd import resolution"
+    },
+    {
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "name": "_posix_spawnattr_set_login_np",
+      "origins": [
+        "launchd"
+      ],
+      "donor_declared_in": "/usr/lib/system/libsystem_kernel.dylib",
+      "evidence": "R4 donor launchd import resolution"
+    },
+    {
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "name": "_posix_spawnattr_set_registered_ports_np",
+      "origins": [
+        "launchd"
+      ],
+      "donor_declared_in": "/usr/lib/system/libsystem_kernel.dylib",
+      "evidence": "R4 donor launchd import resolution"
+    },
+    {
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "name": "_posix_spawnattr_set_uid_np",
+      "origins": [
+        "launchd"
+      ],
+      "donor_declared_in": "/usr/lib/system/libsystem_kernel.dylib",
+      "evidence": "R4 donor launchd import resolution"
+    },
+    {
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "name": "_xpc_exit_reason_get_label",
+      "origins": [
+        "launchd"
+      ],
+      "donor_declared_in": "/usr/lib/system/libxpc.dylib",
+      "evidence": "R4 donor launchd import resolution"
+    },
+    {
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "name": "_xpc_mach_send_create_with_disposition",
+      "origins": [
+        "launchd"
+      ],
+      "donor_declared_in": "/usr/lib/system/libxpc.dylib",
+      "evidence": "R4 donor launchd import resolution"
+    },
+    {
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "name": "_xpc_receive_mach_msg",
+      "origins": [
+        "launchd"
+      ],
+      "donor_declared_in": "/usr/lib/system/libxpc.dylib",
+      "evidence": "R4 donor launchd import resolution"
+    },
+    {
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "name": "_xpc_type_get_name",
+      "origins": [
+        "launchd"
+      ],
+      "donor_declared_in": "/usr/lib/system/libxpc.dylib",
+      "evidence": "R4 donor launchd import resolution"
+    },
+    {
+      "provider": "/usr/lib/libobjc.A.dylib",
+      "name": "_objc_opt_class",
+      "origins": [
+        "launchd",
+        "SpringBoard"
+      ],
+      "donor_declared_in": "/usr/lib/libobjc.A.dylib",
+      "evidence": "R4 donor launchd import resolution"
+    },
+    {
+      "provider": "/usr/lib/libobjc.A.dylib",
+      "name": "_objc_opt_isKindOfClass",
+      "origins": [
+        "SpringBoard"
+      ],
+      "donor_declared_in": "/usr/lib/libobjc.A.dylib",
+      "evidence": "R5 SpringBoard import provider; R2 donor export confirmation"
+    },
+    {
+      "provider": "/usr/lib/libobjc.A.dylib",
+      "name": "_objc_opt_new",
+      "origins": [
+        "SpringBoard"
+      ],
+      "donor_declared_in": "/usr/lib/libobjc.A.dylib",
+      "evidence": "R5 SpringBoard import provider; R2 donor export confirmation"
+    },
+    {
+      "provider": "/usr/lib/libobjc.A.dylib",
+      "name": "_objc_opt_respondsToSelector",
+      "origins": [
+        "SpringBoard"
+      ],
+      "donor_declared_in": "/usr/lib/libobjc.A.dylib",
+      "evidence": "R5 SpringBoard import provider; R2 donor export confirmation"
+    },
+    {
+      "provider": "/usr/lib/libobjc.A.dylib",
+      "name": "_objc_opt_self",
+      "origins": [
+        "SpringBoard"
+      ],
+      "donor_declared_in": "/usr/lib/libobjc.A.dylib",
+      "evidence": "R5 SpringBoard import provider; R2 donor export confirmation"
+    }
+  ]
+}

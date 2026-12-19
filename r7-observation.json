@@ -1,0 +1,8 @@
+{
+  "source": "User-supplied R7 device screenshot; R7.1 build, December 19 2026",
+  "device": "iPad4,1",
+  "darwin": "18.7.0",
+  "ios12": {"tests": 35, "failures": 0, "evidence": "Visible final summary and tail of prior run; command header cropped"},
+  "ios13": {"tests": 35, "failures": 0, "minimum": 130100, "evidence": "Visible command, target header and complete assertions"},
+  "experimental_symbol": "_xpc_type_get_name"
+}

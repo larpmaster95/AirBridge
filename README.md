@@ -1,136 +1,111 @@
-# AirBridge R7 — XPC identity experiment and offline preflight
+# AirBridge R8 — ABI investigation
 
-Target: iPad Air 1 (iPad4,1, A7), iOS 12.5.8 / Darwin 18.7.0.
-Donor analysis: iPadOS 13.1. R7 is an original standalone compatibility
-experiment, **not** an iPadOS installer, kernel port, or alternate boot image.
+Target: iPad Air 1, iPad4,1 / A7, iOS 12.5.8 / Darwin 18.7.0.
+Reference donor: iPadOS 13.1. This is an original diagnostic suite, not a
+firmware installer or a full userspace compatibility layer.
 
-## Confirmed baseline
+## Previous results
 
-Your physical-device R6 screenshots showed both deployment targets passing
-30/30 assertions (60 total). The independent audit found none of the 28
-donor candidates in the tested provider/default namespaces, and both
-controls passed. Five of those candidates have R6 app-local fallbacks; the
-sixth working fallback, timespec_get, is outside that particular 28-symbol
-audit. See r6-observation.json, a transcription of your results.
+R6: 60 native assertions passed (30 per deployment target).
+R7: both visible result lines report 35/35 assertions passed, including the
+complete iOS 13.1-target run. The first run's command header is cropped.
+The seven app-local candidate implementations remain unchanged, covering
+six of the 28 audit candidates plus timespec_get outside that set. None
+of these definitions are installed in Apple's system libraries.
 
-## New in R7
+## R8 direct provider map
 
-### XPC type-name experiment
+R4 donor-resolution metadata and R5 SpringBoard imports, cross-checked
+against R2 library exports for the extra ObjC names, identify declarations
+for 28 unique candidates:
 
-The audited donor launchd imports xpc_type_get_name. Apple's documented
-identity API uses opaque type pointers; the name API returns an immutable
-type description. R7 compares actual type identities without reading
-private XPC object structures. It covers eleven ordinary XPC types:
-null, bool, int64, uint64, double, date, data, string, UUID, array,
-dictionary.
+| Declaring library | Candidate count |
+| --- | ---: |
+| libxpc.dylib | 11 |
+| libsystem_kernel.dylib | 9 |
+| libobjc.A.dylib | 5 |
+| libsystem_darwin.dylib | 2 |
+| libcompiler_rt.dylib | 1 |
 
-The GitHub Actions macOS host first measures the native labels from its
-existing XPC runtime. The generated header is validated, then a separate
-host test constructs real objects and compares each name against the
-native reference. Only after that succeeds is the same mapping compiled
-into the independent iOS 12.0 and iOS 13.1 executables. Those executables
-export the local Mach-O label _xpc_type_get_name and test it with real local
-objects. No service connections or outgoing IPC messages are created.
-Unknown types return NULL as an intentionally limited local behavior;
-native behavior for unknown types is not claimed. Device tests do not
-establish exact iPadOS 13.1 labels or coverage of other XPC types.
+The controls are actual target declaration names from the earlier R4 report.
+R8 tests the direct provider using RTLD_FIRST, with independent default
+namespace lookup. It does not call any of those symbols. A failed control
+makes that provider's absence results indeterminate; it is not treated as
+proof of absence. The declaring library is not necessarily the terminal
+definition in every re-export chain. See provider_map.json for provenance.
 
-References:
-- https://developer.apple.com/documentation/xpc/xpc_type_get_name(_:)?language=objc
-- https://developer.apple.com/documentation/xpc/xpc_get_type(_:)?language=objc
+## R8 baseline
 
-### Compiler stack-probe investigation
+36 assertions in each standalone native executable:
+- page size and private anonymous mappings, read-only and writable state,
+  content preservation, unmapping;
+- ordinary nonblocking pipe behavior, poll, read, write and EOF;
+- local unnamed UNIX-domain socket pair with a short in-process message;
+- thread creation and join;
+- public spawn attribute and file-action initialization and destruction
+  (no process spawned and no identity changed);
+- monotonic clock behavior.
 
-Both deployment targets compile the same original small and large stack
-frame functions into objects. CI records their undefined symbols, assembly
-and disassembly (stack/). No object is linked into a target executable.
-No dummy __chkstk_darwin implementation is supplied: stack probing is
-compiler-ABI-sensitive and a false success could compromise correctness.
+All resources are temporary and owned by the current process. No external
+network service is contacted. These are baseline tests for public APIs.
+They do not implement or establish private kernel/IPC compatibility.
 
-Reference: upstream LLVM discussion, "AArch64 Accept __chkstk_darwin stack
-probes on Darwin" (https://lists.llvm.org/pipermail/llvm-commits/Week-of-Mon-20260720/1984589.html).
+## ARM64 compiler matrix
 
-### Offline image preflight
+For iOS 12.0 and 13.1 deployment targets the same compile-only source is
+built at six stack-frame sizes (512, 4096, 8192, 16384, 32768, 65536 bytes).
+The workflow inspects undefined symbol names and saves assembly/disassembly
+and the compiler version. The original observer is intentionally unresolved
+and these objects are never linked or executed. No stack-probing helper
+is supplied. The matrix measures compiler output, not the donor's actual
+helper ABI or the hardware's stack behavior.
 
-The 28 actual previous candidates are classified into:
-- 5 Objective-C fast-message helpers (R6 app-local tests passed)
-- 1 XPC type-name helper (R7 experiment, target tests pending)
-- 1 compiler stack ABI (compile-only investigation)
-- 5 launch metadata names
-- 2 environment variant names
-- 9 process/kernel interface names
-- 5 other XPC names
+## Build
 
-The last four categories remain unresolved: names alone do not establish
-function signatures, data semantics or behavior. The preflight incorporates
-actual R5 graph metadata (682 paths, 63 absent from target cache inventory,
-16 direct strong dependency paths absent from that inventory).
+Copy source to the existing repository root. Run manual GitHub Actions
+workflow **AirBridge R8 ABI investigation**. Only use the success artifact
+`airbridge-r8-arm64`. Failure artifacts contain diagnostics, not executables.
 
-Run locally with Python 3.9+:
+The workflow builds the previous R6/R7 regression programs as well as R8.
+Their source and behavior are preserved; R8 executables are checked for
+plain ARM64, expected minimum OS, no missing candidate imports or local
+candidate definitions, and no separate AirBridge dylib.
+
+## Run on iPad
+
+Prepare the three standalone test binaries using the same known-working
+process as R6/R7. Run:
 ```sh
-python3 preflight.py
-python3 preflight.py --json
+./airbridge-r8-ios12
+./airbridge-r8-ios13
+./airbridge-r8-audit
 ```
 
-For a separate, existing offline staging directory, optionally inspect path
-inventory and selected Mach-O headers without executing its files:
-```sh
-python3 preflight.py --staging-root ./offline-root
+Expected baseline ending (each):
+```text
+RESULT PASS tests=36 failures=0
 ```
-It never writes to the tree, runs donor executables, or follows symlinks
-outside the supplied tree. A framework not separately found may be cached;
-a separate file is not proof of compatibility. The command returns 0 when
-the report was produced, not when boot readiness was reached. Add
-`--require-ready` to explicitly fail the build gate (currently always
-BLOCKED). It cannot establish that a real device will boot or verify any
-firmware trust state.
+The direct audit has 28 unique candidates and five provider controls.
+Preserve the actual counts and all CONTROL lines, including partial audit
+results. Missing candidates are expected; the report must distinguish
+not found from indeterminate. Do not expect the baseline to remove the
+private import gaps.
 
-## Build and test
+Please retain stack-report.json from the build artifact; it contains the
+12 compiler observations. It is required to interpret compiler behavior
+in the next stage. Do not copy stack/ assembly files onto the iPad.
 
-Copy this source archive into the AirBridge repository root and run the
-**AirBridge R7 XPC and image preflight** manual GitHub Actions workflow.
-Use the `airbridge-r7-arm64` artifact ONLY when the workflow is successful.
-If it fails, download diagnostic text artifact instead and preserve logs.
+## Status and limits
 
-Two new standalone native test executables:
-- airbridge-r7-ios12
-- airbridge-r7-ios13
+Local Linux: 65 Python tests pass; 36/36 public-interface baseline tests
+pass; direct audit C and all six frame sources compile with strict warnings;
+shell syntax and archive checked. Mac and iPad R8 tests remain pending.
+The physical R7 results are recorded separately as observations, not
+cryptographic attestation. Six audited candidates are locally tested;
+22 remain unresolved outside this narrow test environment. R8 supplies no
+new missing-symbol implementations.
 
-Use the same known-working local test-binary preparation as R6. Run the
-two from your existing experiment directory:
-```sh
-./airbridge-r7-ios12
-./airbridge-r7-ios13
-```
-Expected successful target test output: RESULT PASS tests=35 failures=0.
-The artifact also includes the unchanged R6 regression tests in regression/.
-The reference log contains 46 assertions (35 local plus 11 native matches).
-Check reference-types.tsv for the names actually measured by CI. Preserve
-complete device output even if a setup step fails. Optionally record both
-transcripts to a host and run:
-```sh
-python3 preflight.py --ios12-log ios12.txt --ios13-log ios13.txt
-```
-This recognizes complete transcripts, not cryptographic attestation. Even two
-passing transcripts do not release the boot gate.
-
-## Road to a future image builder
-
-R8/R9 should investigate remaining ABI and dependency gaps, preserve the
-verified tests, and develop isolated compatibility checks. R10 is a proposed
-offline experimental image/staging builder, not a promised working firmware.
-Test before installing: verify source manifests, target architecture,
-dependency completeness, API and ABI behavior, and run the standalone
-components without changing system files. A hardware boot of a complete
-userspace is a separate unsolved milestone; no unsigned boot path or safe
-temporary full-system boot procedure has been established. Do not use any
-R7 files to replace launchd, dyld, the kernel, or system frameworks.
-
-## Local checks performed
-
-52 Python unit tests pass (including R6 regressions, candidate accounting,
-reference labels and preflight), portable C identity-map tests pass with
-default and generated synthetic labels, previous C UTC regression passes,
-C sources compile with strict warnings on Linux, shell syntax passes.
-Current macOS and iPad tests remain pending; no Apple native binaries or
-donor firmware files are packaged in this source archive.
+The future R9 component-test and R10 offline image-staging plan depends on
+real dependencies and ABI evidence. A complete boot of an iPadOS 13 userspace
+on the iOS 12 kernel is still unverified. The preflight boot gate remains
+BLOCKED. No system files, firmware trust state, or boot chain are modified.
