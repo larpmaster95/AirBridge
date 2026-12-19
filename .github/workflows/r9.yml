@@ -1,0 +1,41 @@
+name: AirBridge R9 integrated component tests
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline-windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Windows offline snapshot tests
+        run: python -m unittest -v test_r9
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Offline tests
+        run: python3 -m unittest -v
+      - name: Compile and verify integrated native test harness
+        run: bash build-r9.sh
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: airbridge-r9-arm64
+          path: out-r9/
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: airbridge-r9-diagnostics
+          path: |
+            out-r9/**/*.txt
+            out-r9/**/*.json
+            out-r8/**/*.txt
+            out-r8/**/*.json
+            out-r7/**/*.txt
+          if-no-files-found: warn
