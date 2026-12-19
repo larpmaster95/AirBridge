@@ -1,0 +1,217 @@
+{
+  "bootability": "not_assessed",
+  "frameworks": {
+    "AVFoundation": {
+      "direct_strong_dependency_count": 31,
+      "direct_strong_not_listed": 1,
+      "donor_graph_node_available": true,
+      "strong_graph_unknown": 0,
+      "strong_not_listed": 16,
+      "strong_other_paths_not_listed_count": 14,
+      "strong_public_frameworks_not_listed": [
+        "/System/Library/Frameworks/CoreHaptics.framework/CoreHaptics",
+        "/System/Library/Frameworks/MetalPerformanceShaders.framework/Frameworks/MPSNDArray.framework/MPSNDArray"
+      ],
+      "strong_reachable_including_root": 188,
+      "target_cache_listed": true,
+      "weak_only_not_listed": 2,
+      "weak_only_reachable": 10
+    },
+    "CFNetwork": {
+      "direct_strong_dependency_count": 15,
+      "direct_strong_not_listed": 0,
+      "donor_graph_node_available": true,
+      "strong_graph_unknown": 0,
+      "strong_not_listed": 1,
+      "strong_other_paths_not_listed_count": 1,
+      "strong_public_frameworks_not_listed": [],
+      "strong_reachable_including_root": 61,
+      "target_cache_listed": true,
+      "weak_only_not_listed": 0,
+      "weak_only_reachable": 1
+    },
+    "CoreFoundation": {
+      "direct_strong_dependency_count": 4,
+      "direct_strong_not_listed": 0,
+      "donor_graph_node_available": true,
+      "strong_graph_unknown": 0,
+      "strong_not_listed": 1,
+      "strong_other_paths_not_listed_count": 1,
+      "strong_public_frameworks_not_listed": [],
+      "strong_reachable_including_root": 39,
+      "target_cache_listed": true,
+      "weak_only_not_listed": 0,
+      "weak_only_reachable": 0
+    },
+    "CoreGraphics": {
+      "direct_strong_dependency_count": 12,
+      "direct_strong_not_listed": 0,
+      "donor_graph_node_available": true,
+      "strong_graph_unknown": 0,
+      "strong_not_listed": 1,
+      "strong_other_paths_not_listed_count": 1,
+      "strong_public_frameworks_not_listed": [],
+      "strong_reachable_including_root": 76,
+      "target_cache_listed": true,
+      "weak_only_not_listed": 1,
+      "weak_only_reachable": 2
+    },
+    "CoreHaptics": {
+      "direct_strong_dependency_count": 10,
+      "direct_strong_not_listed": 0,
+      "donor_graph_node_available": true,
+      "strong_graph_unknown": 0,
+      "strong_not_listed": 14,
+      "strong_other_paths_not_listed_count": 13,
+      "strong_public_frameworks_not_listed": [
+        "/System/Library/Frameworks/CoreHaptics.framework/CoreHaptics"
+      ],
+      "strong_reachable_including_root": 159,
+      "target_cache_listed": false,
+      "weak_only_not_listed": 3,
+      "weak_only_reachable": 14
+    },
+    "CoreImage": {
+      "direct_strong_dependency_count": 19,
+      "direct_strong_not_listed": 0,
+      "donor_graph_node_available": true,
+      "strong_graph_unknown": 0,
+      "strong_not_listed": 13,
+      "strong_other_paths_not_listed_count": 12,
+      "strong_public_frameworks_not_listed": [
+        "/System/Library/Frameworks/MetalPerformanceShaders.framework/Frameworks/MPSNDArray.framework/MPSNDArray"
+      ],
+      "strong_reachable_including_root": 162,
+      "target_cache_listed": true,
+      "weak_only_not_listed": 2,
+      "weak_only_reachable": 10
+    },
+    "CoreText": {
+      "direct_strong_dependency_count": 18,
+      "direct_strong_not_listed": 1,
+      "donor_graph_node_available": true,
+      "strong_graph_unknown": 0,
+      "strong_not_listed": 5,
+      "strong_other_paths_not_listed_count": 5,
+      "strong_public_frameworks_not_listed": [],
+      "strong_reachable_including_root": 115,
+      "target_cache_listed": true,
+      "weak_only_not_listed": 1,
+      "weak_only_reachable": 4
+    },
+    "Foundation": {
+      "direct_strong_dependency_count": 13,
+      "direct_strong_not_listed": 0,
+      "donor_graph_node_available": true,
+      "strong_graph_unknown": 0,
+      "strong_not_listed": 1,
+      "strong_other_paths_not_listed_count": 1,
+      "strong_public_frameworks_not_listed": [],
+      "strong_reachable_including_root": 61,
+      "target_cache_listed": true,
+      "weak_only_not_listed": 0,
+      "weak_only_reachable": 1
+    },
+    "LinkPresentation": {
+      "direct_strong_dependency_count": 30,
+      "direct_strong_not_listed": 1,
+      "donor_graph_node_available": true,
+      "strong_graph_unknown": 0,
+      "strong_not_listed": 23,
+      "strong_other_paths_not_listed_count": 19,
+      "strong_public_frameworks_not_listed": [
+        "/System/Library/Frameworks/CoreHaptics.framework/CoreHaptics",
+        "/System/Library/Frameworks/LinkPresentation.framework/LinkPresentation",
+        "/System/Library/Frameworks/MetalPerformanceShaders.framework/Frameworks/MPSNDArray.framework/MPSNDArray",
+        "/System/Library/Frameworks/QuickLookThumbnailing.framework/QuickLookThumbnailing"
+      ],
+      "strong_reachable_including_root": 331,
+      "target_cache_listed": false,
+      "weak_only_not_listed": 2,
+      "weak_only_reachable": 14
+    },
+    "Metal": {
+      "direct_strong_dependency_count": 10,
+      "direct_strong_not_listed": 0,
+      "donor_graph_node_available": true,
+      "strong_graph_unknown": 0,
+      "strong_not_listed": 1,
+      "strong_other_paths_not_listed_count": 1,
+      "strong_public_frameworks_not_listed": [],
+      "strong_reachable_including_root": 65,
+      "target_cache_listed": true,
+      "weak_only_not_listed": 0,
+      "weak_only_reachable": 1
+    },
+    "PencilKit": {
+      "direct_strong_dependency_count": 27,
+      "direct_strong_not_listed": 0,
+      "donor_graph_node_available": true,
+      "strong_graph_unknown": 0,
+      "strong_not_listed": 25,
+      "strong_other_paths_not_listed_count": 20,
+      "strong_public_frameworks_not_listed": [
+        "/System/Library/Frameworks/CoreHaptics.framework/CoreHaptics",
+        "/System/Library/Frameworks/LinkPresentation.framework/LinkPresentation",
+        "/System/Library/Frameworks/MetalPerformanceShaders.framework/Frameworks/MPSNDArray.framework/MPSNDArray",
+        "/System/Library/Frameworks/PencilKit.framework/PencilKit",
+        "/System/Library/Frameworks/QuickLookThumbnailing.framework/QuickLookThumbnailing"
+      ],
+      "strong_reachable_including_root": 367,
+      "target_cache_listed": false,
+      "weak_only_not_listed": 3,
+      "weak_only_reachable": 21
+    },
+    "UIKit": {
+      "direct_strong_dependency_count": 7,
+      "direct_strong_not_listed": 1,
+      "donor_graph_node_available": true,
+      "strong_graph_unknown": 0,
+      "strong_not_listed": 23,
+      "strong_other_paths_not_listed_count": 19,
+      "strong_public_frameworks_not_listed": [
+        "/System/Library/Frameworks/CoreHaptics.framework/CoreHaptics",
+        "/System/Library/Frameworks/LinkPresentation.framework/LinkPresentation",
+        "/System/Library/Frameworks/MetalPerformanceShaders.framework/Frameworks/MPSNDArray.framework/MPSNDArray",
+        "/System/Library/Frameworks/QuickLookThumbnailing.framework/QuickLookThumbnailing"
+      ],
+      "strong_reachable_including_root": 331,
+      "target_cache_listed": true,
+      "weak_only_not_listed": 2,
+      "weak_only_reachable": 14
+    },
+    "WebKit": {
+      "direct_strong_dependency_count": 34,
+      "direct_strong_not_listed": 0,
+      "donor_graph_node_available": true,
+      "strong_graph_unknown": 0,
+      "strong_not_listed": 23,
+      "strong_other_paths_not_listed_count": 19,
+      "strong_public_frameworks_not_listed": [
+        "/System/Library/Frameworks/CoreHaptics.framework/CoreHaptics",
+        "/System/Library/Frameworks/LinkPresentation.framework/LinkPresentation",
+        "/System/Library/Frameworks/MetalPerformanceShaders.framework/Frameworks/MPSNDArray.framework/MPSNDArray",
+        "/System/Library/Frameworks/QuickLookThumbnailing.framework/QuickLookThumbnailing"
+      ],
+      "strong_reachable_including_root": 331,
+      "target_cache_listed": true,
+      "weak_only_not_listed": 2,
+      "weak_only_reachable": 14
+    }
+  },
+  "graph_nodes": 682,
+  "input_sha256": {
+    "graph_json": "cdf2f14aa12290030bc1523695d6320536d36175f18c8eff08f9765fc8acfe01",
+    "target_json": "efa8c8a427b5c53e024ffaa7cb947026846e343f8e6a82ffecb3d29810eb1315"
+  },
+  "limitations": [
+    "Absent in target cache does not prove absent from disk or missing at runtime.",
+    "A cache match does not prove symbol, signature, behavior or hardware compatibility.",
+    "Only dependencies in the supplied graph are known; unexpanded nodes remain unknown.",
+    "Weak-only means all known paths include at least one weak edge, not that omission is safe.",
+    "Counts overlap across framework roots; do not add them together."
+  ],
+  "scope": "Public application frameworks; exact-path cache inventory, not ABI verification",
+  "source_graph_truncated": false,
+  "target_paths": 1413
+}

@@ -1,40 +1,40 @@
-# AirBridge R11 — local C library compatibility
+# AirBridge R12 — public application framework inventory
 
-Target: iPad Air 1 (iPad4,1), stock iOS 12.5.8 kernel and userland.
-R9 physical test result is user-reported PASS for both targets. R10 ISO
-integrity also passed on Windows; that ISO is not a bootable OS.
+Input: previous R2 iOS 12.5.8 cache inventory and R5 iPadOS 13.1 framework graph.
+13 selected public framework roots, 682 donor graph nodes and 1,413 target cache paths.
+This is an offline report, not a system compatibility layer or a bootable image.
 
-R11 adds an original application-local implementation of rpmatch, reported
-as a donor-only export in the earlier C-library inventory. It uses the
-current locale's regular expressions for affirmative/negative responses.
-Return values are 1, 0 or -1. NULL returns -1 as a local extension; no
-global locale is modified by the fallback. Concurrent global locale changes
-are outside the tested contract. The host reference test keeps the fallback
-under a different symbol name to ensure real independent comparisons.
+| Framework | Root listed | Strong reachable (including root) | Strong paths not listed | Weak-only paths not listed |
+|---|---|---:|---:|---:|
+| CFNetwork | Yes | 61 | 1 | 0 |
+| CoreFoundation | Yes | 39 | 1 | 0 |
+| CoreGraphics | Yes | 76 | 1 | 1 |
+| Foundation | Yes | 61 | 1 | 0 |
+| Metal | Yes | 65 | 1 | 0 |
+| CoreText | Yes | 115 | 5 | 1 |
+| CoreImage | Yes | 162 | 13 | 2 |
+| CoreHaptics | No | 159 | 14 | 3 |
+| AVFoundation | Yes | 188 | 16 | 2 |
+| LinkPresentation | No | 331 | 23 | 2 |
+| UIKit | Yes | 331 | 23 | 2 |
+| WebKit | Yes | 331 | 23 | 2 |
+| PencilKit | No | 367 | 25 | 3 |
 
-## Build and test
+## Interpretation
 
-Run manual GitHub Actions workflow **AirBridge R11 locale compatibility**.
-It checks previous Python tests, runs host native comparisons, and builds
-two original ARM64 executables, one targeted for iOS 12.0 and one for 13.1.
-It verifies the minimum OS, CPU and local rpmatch definition.
+Prioritize ordinary original apps using existing Foundation/CoreFoundation and CoreGraphics APIs before large UIKit/WebKit-dependent workloads. Counts are not evidence of runtime compatibility and are not repair instructions. A path not listed in a cache might be present separately. A matching path might expose different symbols or behavior. The strong closure is finite and includes the root; weak-only paths are reported separately. Counts overlap across roots. No system services are modified or loaded.
 
-From the artifact, run the original standalone executables using an
-existing compatible development environment:
+## Device evidence
 
-    ./airbridge-r11-ios12 --self-test
-    ./airbridge-r11-ios13 --self-test
+R9 and R11 execution on iPad4,1: user-reported PASS for both deployment targets. R11 host comparison: 81 PASS from the supplied macOS log. R10 ISO verification: user-reported integrity PASS, not a bootable OS. No alternative OS boot verified.
 
-Expected on each: R11_RESULT PASS tests=21 failures=0.
-Optional application demonstration:
+## Recompute on Windows
 
-    ./airbridge-r11-ios12 --classify yes
+Python 3.9+; no third-party requirements. Use the R5 framework metadata archive and R2 metadata archive from earlier builds. This archive includes the generated report, so no new firmware download is necessary.
 
-The host --reference test compares four locales if installed. Missing
-locales are reported as SKIP, never silently counted as tests.
+```cmd
+python framework_report.py --graph airbridge-r5-framework.zip --target airbridge-r2-metadata.zip > framework-report.json
+python -m unittest -v
+```
 
-This does not replace or patch any system library. No real iPadOS 13
-userspace, firmware, bootloader, or boot procedure is included. The 22
-remaining selected launchd/SpringBoard dependencies remain unresolved.
-The earlier 63 absent framework paths include 16 direct strong paths.
-R11 is not a bootability milestone.
+The script accepts both original metadata ZIPs and standalone JSON files. It checks consistency of path inventories and reports exact input JSON SHA-256 digests. It never extracts executables, contacts an iPad, modifies firmware, or changes device settings.
