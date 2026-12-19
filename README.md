@@ -1,58 +1,53 @@
-# AirBridge R14 for iPad Air Wi-Fi
+# AirBridge R15 • J71 graphics bundle locations
 
-This package prepares source volumes and checks the user-space side of an A7 graphics port. The target remains iPad4,1 (J71AP) with its own iOS 12.5.8 kernel and drivers. The intended userspace comes from iPadOS 13.1. An operational port has yet to be built. Keep the iPad on its existing installation. Nothing here should be restored or flashed to it.
+The iPad Air Wi-Fi (iPad4,1, J71AP) runs iOS 12.5.8, build 16H88. AirBridge is investigating compatibility with iPadOS 13.1, build 17A844. This release examines the original operating system volumes without installing or loading anything on the iPad.
 
-## First run from Windows
+## R14 results from this device project
 
-Use the same AirBridge GitHub repository as before. Place the contents of this folder at its root, including the hidden .github directory. Run the manual **AirBridge R14 J71 graphics** workflow from Actions. It runs Windows tests and uses a macOS runner for the full firmware comparison. No iPad steps or local firmware downloads are needed for this route. It downloads several GB on the runner and uses GitHub Actions minutes.
+The supplied JSON and summary agree on every component. The recorded IPSW digests and device identifiers agree with the two original profiles. The provider totals for each component add up to its recorded imports.
 
-The result archive **airbridge-r14-j71** contains only **j71-graphics.json** and **summary.md**. Check the three results, especially AGXMetalA7. Keep the JSON for the actual provider and import names. If the extraction step fails, the workflow log will identify the failure. A green workflow means the comparison ran. Only physical tests could establish whether graphics work.
+| Original client | Import records with a matching declaration | Resolved to Metal | Missing names | Original path listed in donor cache |
+| --- | ---: | ---: | ---: | --- |
+| AGXMetalA7 | 283 | 112 | 0 | No |
+| AGXGLDriver | 183 | 0 | 0 | No |
+| AGXGLTelemetry | 177 | 0 | 0 | No |
 
-The analysis takes the client image from iOS 12.5.8, compares imports against that baseline first, then checks the same names in the iPadOS 13.1 provider tree. The two source archives are checked by whole-file SHA-256, build, product, chip, board ID and OS volume name. The cache path lists must match the earlier R2 inventories. The standalone graphics command only checks the inventory fingerprints.
+These 643 records may repeat names between clients. Matching library names and symbol declarations do not establish working GPU acceleration. The JSON in baseline.json records the source digest, counts and number of dependencies from the uploaded run.
 
-| Result | Interpretation |
-|---|---|
-| strong_differences | At least one strong name or dependency path was absent from the compared inventory. |
-| incomplete or unknown_* | Missing or partial input limits the comparison. |
-| weak_differences | Only optional differences were found in the recorded names and paths. |
-| observed_names_declared | Each observed name has a declaration. Structures, message behavior, layouts and driver interfaces remain untested. |
+## Run from Windows using the existing GitHub repository
 
-The reader handles classic undefined symbols and follows library re-exports. Optimized binding tables, symbol aliases and standalone on-disk libraries can change the result. A symbol name match alone does not demonstrate binary compatibility.
+1. Extract this archive. Put the contents of AirBridge-R15 at the repository root, including .github/workflows/airbridge-r15.yml. Keep any existing files that are unrelated to this release.
+2. Select **Actions → AirBridge R15 J71 bundles → Run workflow**. The runner downloads both original builds again, using several GB of transfer and macOS runner time.
+3. Download **airbridge-r15-j71**. The summary gives the location of each component. The file **j71-bundles.json** contains the detailed result.
 
-## Findings from your archives
+The workflow verifies the IPSWs, prepares byte-checked copies of their OS volumes and mounts those copies read-only on the macOS runner. Only JSON and Markdown are uploaded. The original firmware stays outside the repository and is discarded from temporary storage. No device connection, new entitlements or firmware restore is involved.
 
-The included observed.json was generated from the uploaded Refract source snapshot and existing AirBridge R2 metadata. The snapshot has ZIP comment cec737a2014805283a64b85cde1135b9ac66b6f9. Its devices directory contains n56, n61 and j81. Its iOS 13 profile is 13.7 (17H35). The J81 port uses its own GPU components for a different userspace. R14 applies that source separation to the J71 compatibility check. It imports no Refract boot code. The J72 mention at core/kcversion.py line 2 is descriptive and does not define a J71 port.
+## What the output means
 
-The iOS 12.5.8 inventory lists AGXMetalA7, AGXGLDriver and AGXGLTelemetry. The 13.1 inventory lists AGXMetalA8 and AGXMetalA8X. Ten Metal names are listed only on 12.5.8. The R2 metadata does not record whether any of those ten are needed by the A7 clients. The full comparison requires the raw caches.
+| Location | Evidence |
+| --- | --- |
+| file_and_cache | An ARM64 dylib or bundle header was found in a separate file and the canonical path is listed in the cache. |
+| standalone_file_candidate | There is an ARM64 file candidate at the checked path but no matching canonical cache entry. |
+| cache_only_observed | The canonical cache entry exists. The bundle, its executable or nonempty file content was absent at the checked location. |
+| absent_at_checked_paths | Both checks found no usable entry there. Other locations remain possible. |
+| unknown | There was a parsing problem, a link, an unexpected file type or another ambiguity. |
 
-## Local commands, optional
+Read the disk field for the underlying finding. R15 reads the declared executable name in Info.plist when available and otherwise checks the conventional filename. The A8 and A8X components serve as comparisons. A separate ARM64 file may still have load-time dependencies, format differences or incompatible interfaces. The presence of a cache entry alone cannot demonstrate that copying a bundle folder would provide its code.
 
-Use 64-bit Python 3.9 or later. No third-party Python packages are required. These examples use Windows Command Prompt. Substitute the actual paths to your own inputs. The firmware files themselves are excluded from this source package.
+The metal_check section compares the 10 Metal exports listed only on 16H88 with actual recorded import strings for each client. It checks the count against R14. A zero result covers only the classic import names the reader observed. Dynamic lookups, method dispatch, object layout, driver interfaces and kernel behavior remain untested. No component is modified. Device boot is untested.
 
-To prepare a private local workspace from the two original IPSWs, choose a new output folder on a volume with enough room for both uncompressed DMGs. The tool copies the original OS volumes separately, checks their bytes and writes workspace.json. It leaves each OS volume unchanged. The verify command checks for subsequent changes relative to the local manifest. You may skip this step when using the workflow.
+## Optional local use
 
-```cmd
-python r14.py prepare "D:\firmware\ios12.ipsw" "D:\firmware\ipados13.ipsw" "D:\AirBridge-J71"
-python r14.py verify "D:\AirBridge-J71"
+If you already have an R14 workspace containing the two verified DMG files on a Mac, run the following from the source folder with Python 3.9 or newer.
+
+```sh
+python3 r15.py workspace /path/to/workspace > j71-bundles.json
 ```
 
-The two expected builds are 16H88 and 17A844. Their exact original archive filenames are in profiles.json. The local workspace contains the original reference images. Neither volume is a combined installation for J71.
+On a computer with both original OS filesystems already mounted and readable, supply the root paths containing System/Library in the order 12.5.8 followed by 13.1.
 
-To compare two already available legacy ARM64 caches directly, run the following command. Use a new output filename.
-
-```cmd
-python r14.py graphics "D:\12\dyld_shared_cache_arm64" "D:\13\dyld_shared_cache_arm64" > j71-graphics.json
+```sh
+python3 r15.py trees /path/to/16H88 /path/to/17A844 > j71-bundles.json
 ```
 
-To reproduce the included source evidence or run the desktop tests, use the commands below.
-
-```cmd
-python compare_sources.py refract-master.zip airbridge-r2-metadata.zip
-python -m unittest -q
-```
-
-## Validation and remaining work
-
-The Refract profiles and earlier firmware metadata were read directly. The Linux tests use artificial IPSWs and caches for volume copying, corruption checks, per-driver comparisons and a simulated workflow. No full IPSW or raw cache was available in the build workspace. GitHub Actions, live extraction, Windows execution and hardware testing remain unverified.
-
-This does not implement a combined filesystem, kernel compatibility layer, graphics driver port or device boot. Neither iOS 13 launchd nor SpringBoard has been run on the J71 here. There are no device writes or changes to trust settings.
+The version plist, extensions directory and plain ARM64 cache inventory are required. The trees command does not verify the full IPSW digests. To run unit tests use python3 -m unittest -q. Development tests ran on Linux with simulated volumes and caches. The hosted macOS mount and full firmware check have yet to run for R15.

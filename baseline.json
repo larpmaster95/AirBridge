@@ -1,0 +1,21 @@
+{
+  "input_sha256": "2d41fc27bd30e37eef498b766def8a8d8cf66c6312f45fac8837e96b41b7fded",
+  "clients": {
+    "AGXMetalA7": {
+      "import_records": 283,
+      "metal_records": 112,
+      "dependencies": 11
+    },
+    "AGXGLDriver": {
+      "import_records": 183,
+      "metal_records": 0,
+      "dependencies": 15
+    },
+    "AGXGLTelemetry": {
+      "import_records": 177,
+      "metal_records": 0,
+      "dependencies": 17
+    }
+  },
+  "total_records": 643
+}
