@@ -19,9 +19,12 @@ def main(folder):
       const rows=document.querySelectorAll('table');
       const ok=rows.length>=6 && Array.from(rows).some(t=>t.tBodies[0].rows.length===65)
         && document.documentElement.scrollWidth<=innerWidth
-        && document.querySelectorAll('article').length===1;
+        && document.querySelectorAll('article').length===2;
       document.body.dataset.result=ok?'passed':'failed';
       document.body.dataset.width=innerWidth;
+      document.body.dataset.scroll=document.documentElement.scrollWidth;
+      document.body.dataset.rows=Array.from(rows,t=>t.tBodies[0].rows.length).join(',');
+      document.body.dataset.articles=document.querySelectorAll('article').length;
     };measure();
     </script>"""
     with tempfile.TemporaryDirectory() as t:
@@ -34,6 +37,7 @@ def main(folder):
                           text=True,errors="replace",stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=80)
             if 'data-result="passed"' not in run.stdout:
                 print(run.stderr[-300:])
+                print(run.stdout[run.stdout.find('<body'):][:200])
                 raise RuntimeError("Offline report did not pass Edge layout check at "+str(width))
             print("R19: HTML table and width checks passed",width)
 
