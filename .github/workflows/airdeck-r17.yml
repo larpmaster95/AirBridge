@@ -1,0 +1,33 @@
+name: AirDeck R17 for iOS 12
+"on":
+  workflow_dispatch:
+  push:
+    branches: ['airdeck-r17-*']
+    paths: ['airdeck-r17/**', '.github/workflows/airdeck-r17.yml']
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check files and build for the original iPad Air
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f airdeck-r17/build.sh ]; then cd airdeck-r17; fi
+          python3 -m unittest discover -s tests -v
+          bash build.sh
+          echo "AIRDECK_OUTPUT=$PWD/dist" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AirDeck-R17-iPad4-1
+          path: ${{ env.AIRDECK_OUTPUT }}/
+          if-no-files-found: error
+          retention-days: 7
