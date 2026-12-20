@@ -42,7 +42,7 @@ def uleb(data, p):
             return v, p
     raise ValueError('ULEB128 overflow')
 
-def exports(data):
+def exports(data, aliases=None):
     require(0 < len(data) <= 64*1024*1024, 'Invalid trie size')
     result = set()
     # Explicit traversal; verify bounds and detect cycles on each path.
@@ -59,7 +59,16 @@ def exports(data):
         end = p + n
         require(end < len(data), 'Truncated terminal')
         if n:
-            result.add(name.decode('utf-8','replace'))
+            symbol = name.decode('utf-8','replace')
+            result.add(symbol)
+            if aliases is not None:
+                flags, at = uleb(data, p)
+                require(at <= end, "Invalid export flags")
+                if flags & 8:  # EXPORT_SYMBOL_FLAGS_REEXPORT
+                    ordinal, at = uleb(data, at)
+                    stop = data.find(b'\0', at, end)
+                    require(ordinal > 0 and at <= stop < end, "Invalid re-export")
+                    aliases[symbol] = (ordinal, data[at:stop].decode("utf-8", "replace") or symbol)
         p = end
         child_count = data[p]; p += 1
         for _ in range(child_count):
@@ -98,7 +107,7 @@ class Cache:
                 return off+va-base
         raise ValueError('VM range not mapped in this cache')
 
-    def image(self,path):
+    def image(self,path,aliases=None):
         if path not in self.images:
             return {'status':'absent'}
         d=self.d
@@ -132,7 +141,7 @@ class Cache:
         vm,vms,fo,fs=linkedit; eo,es=trie
         require(0<es<=64*1024*1024 and fo<=eo and eo-fo+es<=min(vms,fs),'Export trie outside linkedit')
         at=self.offset(vm+eo-fo,es)
-        return {'status':'ok','cpu_subtype':sub&0xffffff,'exports':exports(d[at:at+es])}
+        return {'status':'ok','cpu_subtype':sub&0xffffff,'exports':exports(d[at:at+es],aliases)}
 
 def scan(path):
     with open(path,'rb') as f,mmap.mmap(f.fileno(),0,access=mmap.ACCESS_READ) as d:

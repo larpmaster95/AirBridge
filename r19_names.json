@@ -1,0 +1,39 @@
+{
+  "_debug_control_port_for_pid": [
+    "/usr/lib/system/libsystem_trace.dylib"
+  ],
+  "_kpersona_getpath": [
+    "/System/Library/PrivateFrameworks/UserManagement.framework/UserManagement",
+    "/usr/lib/system/libsystem_containermanager.dylib"
+  ],
+  "_os_channel_configure_interface_advisory": [
+    "/usr/lib/libnetwork.dylib"
+  ],
+  "_os_channel_event_free": [
+    "/usr/lib/libnetwork.dylib"
+  ],
+  "_os_channel_event_get_event_data": [
+    "/usr/lib/libnetwork.dylib"
+  ],
+  "_os_channel_event_get_next_event": [
+    "/usr/lib/libnetwork.dylib"
+  ],
+  "_os_channel_get_interface_advisory": [
+    "/usr/lib/libnetwork.dylib"
+  ],
+  "_os_channel_get_next_event_handle": [
+    "/usr/lib/libnetwork.dylib"
+  ],
+  "_os_packet_set_expire_time": [
+    "/usr/lib/libnetwork.dylib"
+  ],
+  "_os_packet_set_packetid": [
+    "/usr/lib/libnetwork.dylib"
+  ],
+  "_task_restartable_ranges_register": [
+    "/usr/lib/libobjc.A.dylib"
+  ],
+  "_task_restartable_ranges_synchronize": [
+    "/usr/lib/libobjc.A.dylib"
+  ]
+}

@@ -1,0 +1,30 @@
+name: AirBridge R19 firmware comparison
+"on":
+  workflow_dispatch:
+  push:
+    branches: ['airbridge-r19-j71']
+    paths: ['r19_host.py', 'r19_model.py', 'r19_config.py', 'r19_names.json', 'cacheabi.py', '.github/workflows/airbridge-r19.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test metadata readers and library model
+        run: python3 -m unittest -v test_r19_model test_r16 test_r15 test_r14 test_airbridge test_cacheabi test_importaudit test_frameworkgraph
+      - name: Compare the two read-only OS volumes and public XNU snapshots
+        run: python3 r19_host.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: AirBridge-R19-evidence
+          path: r19-out/*.json
+          if-no-files-found: warn
+          retention-days: 7
