@@ -19,8 +19,11 @@ def stage(repo,root=ROOT):
     for src in [*map(Path,FILES),WORKFLOW]:
         dst=repo/src if src==WORKFLOW else target/src
         dst.parent.mkdir(parents=True,exist_ok=True)
-        if dst.resolve().is_relative_to(repo.resolve()) and (root/src).is_file() and not (root/src).is_symlink():
-            shutil.copyfile(root/src,dst)
+        source=root/src
+        if src==WORKFLOW and not source.exists() and root.name=="airdeck-r17":
+            source=root.parent/src
+        if dst.resolve().is_relative_to(repo.resolve()) and source.is_file() and not source.is_symlink():
+            shutil.copyfile(source,dst)
         else: raise RuntimeError("Missing or unsafe input: "+str(src))
 def main():
     if not shutil.which("git"):

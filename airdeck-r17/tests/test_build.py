@@ -72,6 +72,14 @@ class BuildTest(unittest.TestCase):
         self.assertEqual({p.relative_to(self.tmp).as_posix() for p in self.tmp.rglob("*") if p.is_file()},
             {"airdeck-r17/"+name for name in windows.FILES}|{windows.WORKFLOW.as_posix()})
         with self.assertRaises(RuntimeError):windows.stage(self.tmp)
+    def test_nested_layout(self):
+        first=self.tmp/"one"
+        second=self.tmp/"two"
+        first.mkdir()
+        second.mkdir()
+        windows.stage(first)
+        windows.stage(second,first/"airdeck-r17")
+        self.assertEqual((first/windows.WORKFLOW).read_bytes(),(second/windows.WORKFLOW).read_bytes())
     def test_guard_existing_workflow(self):
         f=self.tmp/windows.WORKFLOW;f.parent.mkdir(parents=True);f.write_text("keep")
         with self.assertRaises(RuntimeError):windows.stage(self.tmp)
