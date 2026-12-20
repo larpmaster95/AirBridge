@@ -16,20 +16,27 @@ def sources(root):
     def git(*args):
         return subprocess.check_output(["git","-C",str(folder),*args],text=True,errors="replace",timeout=240)
     wanted={name[1:]:name for name in NAMES}
-    pattern=r"\b("+"|".join(re.escape(n) for n in wanted)+r")\b"
+    controls=("mach_absolute_time","task_info")
+    tokens="("+"|".join(re.escape(n) for n in [*wanted,*controls])+")"
+    pattern=r"\b"+tokens+r"\b"
     results={}
     for version,sha in XNU.items():
         print("R19: Inspecting public XNU",version,flush=True)
         git("fetch","--quiet","--depth=1","https://github.com/apple-oss-distributions/xnu.git",sha)
         if git("rev-parse","FETCH_HEAD").strip()!=sha:raise ValueError("Unexpected Git revision")
         hits={n:{} for n in NAMES}
-        # Whole tokens, with a few common public header and MIG declaration forms.
-        for l in git("grep","-n","-I","-w","-E",pattern[2:-2],sha,"--","bsd","osfmk","libsyscall").splitlines():
+        # Positive controls distinguish an empty historical result from an invalid search.
+        present={s:0 for s in controls}
+        for l in git("grep","-n","-I","-w","-E",tokens,sha,"--","bsd","osfmk","libsyscall").splitlines():
             key,path,number,line=l.split(":",3)
             if key!=sha:raise ValueError("Unexpected source revision")
             for symbol in set(re.findall(pattern,line)):
-                hits[wanted[symbol]].setdefault(path,[]).append(int(number))
-        results[version]={"commit":sha,"paths":hits}
+                if symbol in present:
+                    present[symbol]+=1
+                else:
+                    hits[wanted[symbol]].setdefault(path,[]).append(int(number))
+        if min(present.values())<1:raise ValueError("Failed XNU identifier search control")
+        results[version]={"commit":sha,"paths":hits,"controls":present}
     return results
 
 def collect(root):
