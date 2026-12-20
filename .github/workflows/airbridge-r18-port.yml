@@ -28,9 +28,20 @@ jobs:
           xcrun simctl list devices available
       - name: Build pinned source for host, device, and simulator
         run: bash core.sh
+      - name: Package iOS 12 app and check arm64 linkage
+        run: bash app.sh
+      - name: Launch twice in a real iPad Simulator
+        run: python3 simulate.py
+      - name: Record artifact checksums
+        if: always()
+        run: |
+          cp README.md out/
+          cd out
+          find . -type f ! -name SHA256SUMS.txt -print0 | xargs -0 shasum -a 256 > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: AirBridge-R18-core
+          name: AirBridge-R18-iPad
           path: port18/out/
           if-no-files-found: error
           retention-days: 7
