@@ -45,7 +45,19 @@ def inspect_export(cachepath,cache,name,temp):
            p.resolve().is_relative_to(out.resolve())]
     if len(found)!=1:
         return {"status":"ambiguous_export","file_count":len(found),"source_header":src[0]}
-    return examine(found[0],src)
+    result=examine(found[0],src)
+    # Independent read by Xcode. Do not run the analyzed image.
+    import re
+    try:
+        query=subprocess.run(["xcrun","dyld_info","-imports",str(found[0])],cwd=out,capture_output=True,
+                             text=True,errors="replace",timeout=25)
+        tokens=set(re.findall(r"[^\s(),]+",query.stdout))
+        reference={row["name"] for row in src[2]}
+        result["xcode_check"]={"exit":query.returncode,"reference_tokens":len(reference & tokens),
+                               "error":query.stderr[-240:] if query.returncode else None}
+    except (OSError,subprocess.TimeoutExpired):
+        result["xcode_check"]={"status":"unavailable"}
+    return result
 
 def analyze(target,donor):
     native=verify_volume(target,"target")
@@ -97,6 +109,12 @@ def summary(report):
         c=r["counts"]
         rows.append("| "+" | ".join(map(str,[root.split("/")[-1],r["strong_nodes"],len(r["unassessed_nodes"]),r["compared_records"],c.get("missing_name",0),c.get("missing_provider",0),r["distinct_strong_gaps"]]))+" |")
     rows+=["","Rows overlap. These are symbol names from classic import tables. A provider outside a shared cache may also exist on disk. These differences concern running newer clients against older libraries. They do not directly measure boot compatibility of a full 13.1 system."]
+    rows+=["", "## Focused comparison against the iOS 12 kernel library", "",
+           "This counts imports attributed to libsystem_kernel in each 13.1 dependency closure and looks for the same names in the 12.5.8 kernel library. Other 13.1 providers stay together in this model. The counts omit unresolved provider attribution. They do not test system call behavior, the kernel itself, or boot.",""]
+    for root,r in report["donor_against_ios12"].items():
+        boundary=r["kernel_library_only"]
+        rows.append("- "+root.split("/")[-1]+" — "+str(sum(boundary["counts"].values()))+" attributed import records, "+str(len(boundary["strong_missing_clients"]))+" distinct missing strong names.")
+    rows+=["","A row marked names_seen_without_explicit_end ended at the declared byte limit after a complete binding operation. That result remains qualified. Xcode import token counts are reported separately in the JSON."]
     return "\n".join(rows)+"\n"
 
 if __name__=="__main__":

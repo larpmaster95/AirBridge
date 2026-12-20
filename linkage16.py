@@ -43,7 +43,7 @@ def read_header(data,base,end,standalone):
                         for seg,vm,pos,fs in segments),"Stream outside __LINKEDIT")
     return meta,streams,segments,deps(data,cmds)
 
-def classic_names(stream,segments,libraries,lazy=False):
+def classic_names(stream,segments,libraries,lazy=False,*,allow_boundary=False):
     # Count symbol references only at actual bind operations. No writes.
     p=0
     names=set()
@@ -119,7 +119,7 @@ def classic_names(stream,segments,libraries,lazy=False):
                 offset=(offset+count*(8+skip))&0xffffffffffffffff
         else:
             raise ValueError("Threaded or unknown bind encoding")
-    require(done or not stream,"Unterminated classic bind stream")
+    require(done or not stream or (allow_boundary and not lazy and events and op in (0x90,0xa0,0xb0,0xc0)),"Unterminated classic bind stream")
     return names,events
 
 def source_record(cache,path):
@@ -173,8 +173,15 @@ def inspect_file(data,source=None):
         try:
             s,count=classic_names(data[base+off:base+off+size],segments,libs,label=="lazy")
         except ValueError as exc:
-            result.update(status="unknown_bind_encoding",reason=str(exc))
-            return result
+            if label!="bind" or str(exc)!="Unterminated classic bind stream":
+                result.update(status="unknown_bind_encoding",reason=str(exc),stream=label)
+                return result
+            try:
+                s,count=classic_names(data[base+off:base+off+size],segments,libs,allow_boundary=True)
+                notes.append("ended_at_exact_load_command_boundary_without_done")
+            except ValueError as error:
+                result.update(status="unknown_bind_encoding",reason=str(error),stream=label)
+                return result
         seen.update(s)
         events+=count
     result.update(bind_operations=events,distinct_bind_names=len(seen),
@@ -182,5 +189,7 @@ def inspect_file(data,source=None):
     if not refs: result["status"]="unknown_reference"
     elif not events: result["status"]="no_classic_bind_operations"
     elif refs-seen: result["status"]="partial_classic_name_coverage"
+    elif "ended_at_exact_load_command_boundary_without_done" in notes:
+        result["status"]="names_seen_without_explicit_end"
     else: result["status"]="classic_names_covered"
     return result

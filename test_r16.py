@@ -43,3 +43,17 @@ class Loader(unittest.TestCase):
         self.assertEqual(classify("declared_direct","not_declared",True),"weak_difference")
         self.assertEqual(classify("provider_not_listed","not_declared",False),"unverified_donor")
         self.assertEqual(classify("declared_via_reexport","provider_not_listed",False),"missing_provider")
+
+    def test_bound_qualified(self):
+        r=inspect_file(binary(BIND[:-1]),REF)
+        self.assertEqual(r["status"],"names_seen_without_explicit_end")
+        self.assertEqual(r["reference_names_seen"],1)
+        self.assertEqual(inspect_file(binary(BIND[:-1]+b"\x11"),REF)["status"],"unknown_bind_encoding")
+    def test_kernel_leaf(self):
+        with tempfile.TemporaryDirectory() as d:
+            a,b=Path(d)/"a",Path(d)/"b"
+            cache_file(a);cache_file(b,False,"gap")
+            root=image("AGXMetalA7")
+            with patch("compare18.KERNEL","/example/Graphics"):
+                r=survey(FrameworkCache(a.read_bytes()),Graph(a.read_bytes()),Graph(b.read_bytes()),[root])[root]
+            self.assertEqual(r["kernel_library_only"]["strong_missing_clients"],{"_foo":[root]})
