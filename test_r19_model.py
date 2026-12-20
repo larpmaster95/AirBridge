@@ -30,6 +30,11 @@ class TestR19(unittest.TestCase):
         old=Fixture({'B':node(['a'])})
         self.assertEqual(World(new).lookup('A','a'),('found','B'))
         self.assertEqual(World(new,old,["B"]).lookup("A","a"),("absent",None))
+    def test_separate_executable_version(self):
+        new=Fixture({"client":node([],["A"]),"A":node(["a"])})
+        old=Fixture({"client":node([],["B"]),"B":node(["b"])})
+        self.assertEqual(World(new,old,["client"]).closure("client"),({"client","B"},{"B":"unlisted"}))
+        self.assertEqual(World(new,old,["client","B"]).closure("client"),({"client","B"},{}))
     def test_cycle(self):
         self.assertEqual(World(Fixture({'A':node([],["B"]),'B':node([],["A"])})).lookup('A','x')[0],"absent")
     def test_missing_provider(self):

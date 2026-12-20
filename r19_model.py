@@ -7,7 +7,7 @@ from bundle15 import safe
 from frameworkgraph import FrameworkCache
 from graphics14 import fingerprint
 from importaudit import parse_imports
-from r19_config import KERNEL, CHOICES, NAMES, PROFILES, ROOTS, DYLD, selected
+from r19_config import KERNEL, CHOICES, NAMES, PROFILES, ROOTS, LAUNCH, DYLD, selected
 
 
 class Volume:
@@ -168,9 +168,19 @@ def experiments(old,new):
         options=selected(mask)
         world=World(new,old,[KERNEL]+[CHOICES[k] for k in options])
         rows=run(world)
-        result["variants"].append(dict(mask=mask,older=options,clients=rows))
+        # One store, same libraries. Change only the launchd root to its original version.
+        alt=World(new,old,[KERNEL,LAUNCH]+[CHOICES[k] for k in options])
+        native_launch=alt.report(LAUNCH,native)
+        alt.lookup.cache_clear()
+        result["variants"].append(dict(mask=mask,older=options,clients=rows,launch12=native_launch))
         print("R19: mask",mask,[(k,v["unique_lost_names"]) for k,v in rows.items()],flush=True)
         world.lookup.cache_clear()
+    # A separate control keeps launchd and ALL its required 12.5.8 dependencies.
+    retained,unseen=native[old].closure(LAUNCH)
+    if unseen or KERNEL not in retained:raise ValueError("Incomplete old launchd closure")
+    legacy=World(new,old,retained)
+    result["legacy_base"]={"paths":sorted(retained),"clients":run(legacy)}
+    legacy.lookup.cache_clear()
     for v in native.values():v.lookup.cache_clear()
     result['read_errors']={"target":old.issues,"donor":new.issues}
     result['dynamic_loader']={k:{"imports":len(v.special[DYLD]["imports"]),

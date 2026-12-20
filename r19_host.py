@@ -9,13 +9,13 @@ from bundle15 import verify_volume
 from r19_model import Volume,experiments
 from r19_config import XNU,NAMES,PROFILES
 
-def sources(root):
+def sources(root,names):
     """Record paths and line numbers, without copying Apple source into the output."""
     folder=root/"xnu"
     subprocess.run(["git","init","--quiet",str(folder)],check=True)
     def git(*args):
         return subprocess.check_output(["git","-C",str(folder),*args],text=True,errors="replace",timeout=240)
-    wanted={name[1:]:name for name in NAMES}
+    wanted={name[1:]:name for name in names}
     controls=("mach_absolute_time","task_info")
     tokens="("+"|".join(re.escape(n) for n in [*wanted,*controls])+")"
     pattern=r"\b"+tokens+r"\b"
@@ -24,7 +24,7 @@ def sources(root):
         print("R19: Inspecting public XNU",version,flush=True)
         git("fetch","--quiet","--depth=1","https://github.com/apple-oss-distributions/xnu.git",sha)
         if git("rev-parse","FETCH_HEAD").strip()!=sha:raise ValueError("Unexpected Git revision")
-        hits={n:{} for n in NAMES}
+        hits={n:{} for n in names}
         # Positive controls distinguish an empty historical result from an invalid search.
         present={s:0 for s in controls}
         for l in git("grep","-n","-I","-w","-E",tokens,sha,"--","bsd","osfmk","libsyscall").splitlines():
@@ -72,7 +72,10 @@ def main():
         root=Path(td)
         report=collect(root)
         (target/"comparison.json").write_text(json.dumps(report,sort_keys=True,indent=1)+"\n",encoding="utf8")
-        data=sources(root)
+        case=report["results"]["variants"][0]["clients"]
+        direct={n for _,n in case["launchd"]["lost"].get("/sbin/launchd",[])}
+        if not direct:raise ValueError("No direct launchd records found")
+        data=sources(root,sorted(set(NAMES)|direct))
         (target/"xnu.json").write_text(json.dumps(data,sort_keys=True,indent=1)+"\n",encoding="utf8")
         print("R19: Source matches",[(k,sum(bool(x) for x in v['paths'].values())) for k,v in data.items()])
 
