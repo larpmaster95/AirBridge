@@ -1,0 +1,36 @@
+name: AirBridge R18 graphics and frameworks
+"on":
+  workflow_dispatch:
+  push:
+    branches: ['airbridge-r18-j71']
+    paths: ['r16.py','ci16.py','linkage16.py','compare18.py','test_r16.py','.github/workflows/airbridge-r18-analysis.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: macos-15
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test readers
+        run: python3 -m unittest -v test_r16 test_r15 test_r14 test_airbridge test_cacheabi test_importaudit test_frameworkgraph
+      - name: Install cache reader
+        run: |
+          brew install blacktop/tap/ipsw
+          ipsw version || true
+          ipsw dyld extract --help
+      - name: Inspect temporary exports and the original 13.1 control
+        run: python3 ci16.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: airbridge-r18-analysis
+          path: |
+            r18-analysis/j71-loader.json
+            r18-analysis/summary.md
+          if-no-files-found: warn

@@ -1,0 +1,26 @@
+{
+  "r15_json_sha256": "f511adeecdb0bcfe1d59e339a2f2faa9ef6abd9429c91016b3a0f13e5521cc5f",
+  "r15_control_sha256": "2117a6b452d1b71e035f0632ceb417a896da081c26e1ea03f0f9416fc2f6ec41",
+  "r14_json_sha256": "2d41fc27bd30e37eef498b766def8a8d8cf66c6312f45fac8837e96b41b7fded",
+  "r15_locations": {
+    "target": {
+      "AGXMetalA7": "cache_only_observed",
+      "AGXGLDriver": "cache_only_observed",
+      "AGXGLTelemetry": "cache_only_observed",
+      "AGXMetalA8": "absent_at_checked_paths",
+      "AGXMetalA8X": "absent_at_checked_paths"
+    },
+    "donor": {
+      "AGXMetalA7": "absent_at_checked_paths",
+      "AGXGLDriver": "standalone_file_candidate",
+      "AGXGLTelemetry": "absent_at_checked_paths",
+      "AGXMetalA8": "cache_only_observed",
+      "AGXMetalA8X": "cache_only_observed"
+    }
+  },
+  "r15_overlap": {
+    "AGXMetalA7": 0,
+    "AGXGLDriver": 0,
+    "AGXGLTelemetry": 0
+  }
+}
