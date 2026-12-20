@@ -2,7 +2,12 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p work out
-python3 prepare.py work
+if [[ "${1:-}" == "--offline" ]]; then
+    test -f work/libiconv/libiconv/lib/iconv.c
+    python3 prepare.py work --offline
+else
+    python3 prepare.py work
+fi
 # Separate symbol names keep all comparisons in the app and avoid changing
 # how any system library resolves its own iconv calls.
 defs=(-Diconv=ab13_iconv -Diconv_open=ab13_iconv_open -Diconv_close=ab13_iconv_close
@@ -34,7 +39,11 @@ for platform in host iphoneos iphonesimulator; do
 done
 cp work/iphoneos/libAirBridge13.a Port.h sources.json out/
 # Supply the exact library source, its notices, and the complete relinking inputs.
-git -C work/libiconv archive --format=tar.gz --prefix=libiconv/ -o "$PWD/out/libiconv-59-source.tar.gz" HEAD
+if [[ "${1:-}" == "--offline" ]]; then
+    tar -czf out/libiconv-59-source.tar.gz -C work libiconv
+else
+    git -C work/libiconv archive --format=tar.gz --prefix=libiconv/ -o "$PWD/out/libiconv-59-source.tar.gz" HEAD
+fi
 cp work/libiconv/libiconv/COPYING.LIB out/COPYING.LIB
 cp -R work/web out/WebCore-source
 mkdir -p out/rebuild

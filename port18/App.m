@@ -112,7 +112,20 @@ static NSString *roundTrip(NSString *input, unsigned codec){
     [self add:_charset height:36];
     _decoded=label(@"",18,0x67e3ca,UIFontWeightMedium);[self add:_decoded height:0];
     [self add:label(@"These checks run inside this app. Your installed system and drivers stay in place. The report excludes the text you enter.",14,0x9aafc8,UIFontWeightRegular) height:0];
+    _input.keyboardAppearance=UIKeyboardAppearanceDark;
+    [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(keyboard:) name:UIKeyboardWillChangeFrameNotification object:nil];
     [self preview];
+}
+-(void)keyboard:(NSNotification *)note {
+    CGRect frame=[note.userInfo[UIKeyboardFrameEndUserInfoKey] CGRectValue];
+    CGRect available=[self.view convertRect:frame fromView:nil];
+    CGFloat inset=MAX(0,self.view.bounds.size.height-CGRectGetMinY(available));
+    _scroll.contentInset=UIEdgeInsetsMake(0,0,inset,0);
+    _scroll.scrollIndicatorInsets=_scroll.contentInset;
+    if(inset && _input.isFirstResponder) {
+        CGRect rect=[_scroll convertRect:CGRectUnion(_input.frame,_decoded.frame) fromView:_stack];
+        [_scroll scrollRectToVisible:CGRectInset(rect,0,-15) animated:YES];
+    }
 }
 -(UIStatusBarStyle)preferredStatusBarStyle{return UIStatusBarStyleLightContent;}
 -(void)viewDidLayoutSubviews{
@@ -129,6 +142,27 @@ static NSString *roundTrip(NSString *input, unsigned codec){
     _decoded.text=display?:(!_input.text.length?@"Enter some text.":!value?@"Please use 2,048 characters or fewer.":@"Some characters cannot be represented. Try UTF-8.");
     [self.view setNeedsLayout];
 }
+#if TARGET_OS_SIMULATOR
+// Exercise real text-field and selector events without receiving external input.
+-(BOOL)checkControls{
+    NSString *previous=_input.text;
+    NSInteger selected=_charset.selectedSegmentIndex;
+    BOOL ok=YES;
+    NSArray *vectors=@[@"Caf&eacute;",@"مرحبا",@"caf&eacute;",@"日本語",@"中文",@"iPad 🌐"];
+    NSArray *expected=@[@"Café",@"مرحبا",@"café",@"日本語",@"中文",@"iPad 🌐"];
+    for(NSUInteger k=0;k<vectors.count;k++){
+        _input.text=vectors[k];[_input sendActionsForControlEvents:UIControlEventEditingChanged];
+        _charset.selectedSegmentIndex=k;[_charset sendActionsForControlEvents:UIControlEventValueChanged];
+        ok=ok&&[_decoded.text isEqual:expected[k]];
+    }
+    _charset.selectedSegmentIndex=2;[_charset sendActionsForControlEvents:UIControlEventValueChanged];
+    ok=ok&&[_decoded.text hasPrefix:@"Some characters"];
+    _input.text=@"";[_input sendActionsForControlEvents:UIControlEventEditingChanged];
+    ok=ok&&[_decoded.text isEqual:@"Enter some text."];
+    _input.text=previous;_charset.selectedSegmentIndex=selected;[self preview];
+    return ok;
+}
+#endif
 -(void)viewDidAppear:(BOOL)animated{
     [super viewDidAppear:animated];if(!_started){_started=YES;[self test];}
 }
@@ -139,6 +173,10 @@ static NSString *roundTrip(NSString *input, unsigned codec){
 }
 -(void)test{
     if(!_run.enabled)return;
+    NSString *controls=@"manual";
+#if TARGET_OS_SIMULATOR
+    controls=[self checkControls]?@"pass":@"fail";
+#endif
     _run.enabled=NO;_share.enabled=NO;_status.text=@"Checking components…";
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED,0),^{
         @autoreleasepool{
@@ -157,7 +195,7 @@ static NSString *roundTrip(NSString *input, unsigned codec){
                 NSDictionary *result=@{@"project":@"AirBridge R18",@"source_release":@"13.1",@"os":UIDevice.currentDevice.systemVersion,
                     @"machine":machine(),@"simulator":@(TARGET_OS_SIMULATOR),@"boot_tested":@NO,@"host_drivers":@YES,
                     @"webcore_names":@(names),@"codec_round_trips":@(codecs),@"integration":@(integrated),@"metal":graphics,
-                    @"text_pass":@(ok),@"ui_ready":@(self.view.window!=nil)};
+                    @"controls":controls,@"text_pass":@(ok),@"ui_ready":@(self.view.window!=nil)};
                 NSData *json=[NSJSONSerialization dataWithJSONObject:result options:NSJSONWritingPrettyPrinted error:nil];
                 self.share.enabled=[json writeToURL:reportPath() atomically:YES];
                 self.run.enabled=YES;[self.view setNeedsLayout];

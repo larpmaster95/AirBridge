@@ -26,11 +26,18 @@ jobs:
           fi
           xcodebuild -version
           xcrun simctl list devices available
+          python3 simulate.py --prewarm
       - name: Build pinned source for host, device, and simulator
         run: bash core.sh
       - name: Package iOS 12 app and check arm64 linkage
+        id: package
         run: bash app.sh
-      - name: Launch twice in a real iPad Simulator
+      - name: Verify both packaged ARM64 files against the iPad4,1 16H88 cache
+        run: |
+          python3 -m unittest -v test_imports18
+          python3 ios12_imports.py
+      - name: Launch twice and exercise controls in iPad Simulator
+        if: "!cancelled() && steps.package.outcome == 'success'"
         run: python3 simulate.py
       - name: Record artifact checksums
         if: always()

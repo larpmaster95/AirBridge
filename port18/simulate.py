@@ -2,6 +2,7 @@
 import json,subprocess,time,sys
 from pathlib import Path
 def sim(*a,timeout=90):
+    print("simctl",a[0],flush=True)
     r=subprocess.run(["xcrun","simctl",*a],text=True,stdout=subprocess.PIPE,check=True,timeout=timeout)
     return r.stdout.strip()
 devices=json.loads(sim("list","devices","available","-j"))["devices"]
@@ -14,10 +15,14 @@ for runtime,models in devices.items():
 if not choices:sys.exit("No iPad Simulator installed")
 _,_,runtime,name,udid=min(choices)
 print("iPad simulated model",name,runtime,flush=True)
+if "--prewarm" in sys.argv:
+    if not any(row["udid"]==udid and row.get("state")=="Booted" for models in devices.values() for row in models):
+        sim("boot",udid,timeout=90)
+    sys.exit(0)
 bid="net.airbridge.port18"
 app="work/iphonesimulator/Payload/AirBridge.app"
 try:
-    sim("bootstatus",udid,"-b",timeout=280)
+    sim("bootstatus",udid,"-b",timeout=330)
     sim("install",udid,app)
     data=Path(sim("get_app_container",udid,bid,"data"))
     p=data/"Documents"/"AirBridge-results.json"
@@ -33,6 +38,7 @@ try:
         if not p.is_file():sys.exit("The app did not produce a result")
         r=json.loads(p.read_bytes())
         print(json.dumps(r,indent=2),flush=True)
+        assert r["controls"]=="pass"
         assert r["simulator"] and r["ui_ready"] and r["text_pass"] and r["integration"] and r["webcore_names"]==2231 and r["codec_round_trips"]==6
         assert r["metal"]["status"] in {"pass","unavailable"},r["metal"]
         if r["metal"]["status"]=="pass":assert r["metal"]["different"]==0 and r["metal"]["pixels"]==73728
