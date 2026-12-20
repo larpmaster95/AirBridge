@@ -1,0 +1,36 @@
+name: AirBridge R18 iOS 13.1 source port
+"on":
+  workflow_dispatch:
+  push:
+    branches: ['airbridge-r18-j71']
+    paths: ['port18/**', '.github/workflows/airbridge-r18-port.yml']
+permissions:
+  contents: read
+jobs:
+  port:
+    runs-on: macos-15
+    timeout-minutes: 23
+    defaults:
+      run:
+        working-directory: port18
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Select Xcode and enumerate available simulators
+        run: |
+          if [ -d /Applications/Xcode_16.4.app ]; then
+            echo 'DEVELOPER_DIR=/Applications/Xcode_16.4.app/Contents/Developer' >> "$GITHUB_ENV"
+            export DEVELOPER_DIR=/Applications/Xcode_16.4.app/Contents/Developer
+          fi
+          xcodebuild -version
+          xcrun simctl list devices available
+      - name: Build pinned source for host, device, and simulator
+        run: bash core.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AirBridge-R18-core
+          path: port18/out/
+          if-no-files-found: error
+          retention-days: 7

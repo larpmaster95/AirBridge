@@ -1,0 +1,12 @@
+{
+  "release": "iOS 13.1",
+  "distribution-iOS": "e4eaabb321a22230de10ab34bb8b4642478bca8d",
+  "libiconv": "3660cb135006dda8edc12a94fcfae33f8565eedc",
+  "WebCore": "37ebef73c40a60c391f4dad9fd9ae9ed8819f335",
+  "WebCore_files": {
+    "HTMLEntityNames.in": "9940a629b23c64b16c1ebbb625d8467bbec17585",
+    "HTMLEntitySearch.cpp": "6bfb995635cb86fba6dd211f5098da76f18a3426",
+    "HTMLEntitySearch.h": "dbc58898608c1c681b1d8b9d6346fdd09b02640a",
+    "HTMLEntityTable.h": "4c42b17618af711ecb69f2f5700e75316397f3d0"
+  }
+}
