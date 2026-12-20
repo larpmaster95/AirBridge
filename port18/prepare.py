@@ -15,12 +15,13 @@ def fetch(root):
     if head!=PINS["libiconv"] or clean:raise ValueError("Unexpected library checkout")
     web=root/"web"
     web.mkdir(exist_ok=True)
-    for name in PINS["WebCore_files"]:
-        url="https://raw.githubusercontent.com/apple-oss-distributions/WebCore/"+PINS["WebCore"]+"/html/parser/"+name
+    folders={**dict.fromkeys(PINS["WebCore_files"],"html/parser"), **dict.fromkeys(PINS["WebCore_iOS_files"],"platform/ios")}
+    for name,folder in folders.items():
+        url="https://raw.githubusercontent.com/apple-oss-distributions/WebCore/"+PINS["WebCore"]+"/"+folder+"/"+name
         subprocess.run(["curl","--proto","=https","-fsSL","--retry","3",url,"-o",str(web/name)],check=True)
 def generate(root):
     web=root/"web"
-    for name,expected in PINS["WebCore_files"].items():
+    for name,expected in {**PINS["WebCore_files"],**PINS["WebCore_iOS_files"]}.items():
         data=(web/name).read_bytes()
         if hashlib.sha1(b'blob %d\0'%len(data)+data).hexdigest()!=expected:raise ValueError("Unexpected WebCore input "+name)
     rows={}
@@ -33,6 +34,10 @@ def generate(root):
     shim.mkdir(exist_ok=True,parents=True)
     (shim/"WTFString.h").write_text("#pragma once\n#include <stdint.h>\nusing LChar=uint8_t; using UChar=uint16_t; using UChar32=int32_t;\n")
     (root/"include"/"config.h").write_text("#pragma once\n#include <assert.h>\n#define ASSERT(x) assert(x)\n")
+    for header in ("wtf/Noncopyable.h","wtf/RetainPtr.h","pal/ios/UIKitSoftLink.h"):
+        path=root/"include"/header
+        path.parent.mkdir(parents=True,exist_ok=True)
+        path.write_text("#pragma once\n// Compatibility declarations are in Appearance.mm.\n")
     ordered=sorted(rows)
     with (root/"table.cpp").open("w") as f:
         print('#include "HTMLEntityTable.h"\nnamespace WebCore {\nstatic const HTMLEntityTableEntry entries[]={',file=f)

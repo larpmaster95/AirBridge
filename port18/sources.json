@@ -8,5 +8,9 @@
     "HTMLEntitySearch.cpp": "6bfb995635cb86fba6dd211f5098da76f18a3426",
     "HTMLEntitySearch.h": "dbc58898608c1c681b1d8b9d6346fdd09b02640a",
     "HTMLEntityTable.h": "4c42b17618af711ecb69f2f5700e75316397f3d0"
+  },
+  "WebCore_iOS_files": {
+    "LocalCurrentTraitCollection.h": "87da9dd305a073a771e38b00675d36eb5618372e",
+    "LocalCurrentTraitCollection.mm": "4fbcadc62ef169b09501111a7bc77a8749ce4b5b"
   }
 }

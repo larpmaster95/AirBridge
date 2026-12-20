@@ -35,6 +35,9 @@ for platform in host iphoneos iphonesimulator; do
       "${cc[@]}" -c main.c -o "$obj/main.o"
       "${cpp[@]}" "$obj/main.o" "$obj/libAirBridge13.a" -o "$obj/run"
       python3 check.py "$obj/run" work/web | tee out/macos-results.json
+      # Test the converter with an independent set of byte-level expectations.
+      "${cc[@]}" -fvisibility=default -dynamiclib Convert.c "$obj/iconv.o" -o "$obj/check_host.dylib"
+      python3 check_encoding.py "$obj/check_host.dylib" | tee out/encoding-results.json
   fi
 done
 cp work/iphoneos/libAirBridge13.a Port.h sources.json out/

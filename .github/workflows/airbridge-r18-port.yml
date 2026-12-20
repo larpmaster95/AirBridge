@@ -9,7 +9,7 @@ permissions:
 jobs:
   port:
     runs-on: macos-15
-    timeout-minutes: 23
+    timeout-minutes: 27
     defaults:
       run:
         working-directory: port18
@@ -26,12 +26,13 @@ jobs:
           fi
           xcodebuild -version
           xcrun simctl list devices available
-          python3 simulate.py --prewarm
       - name: Build pinned source for host, device, and simulator
         run: bash core.sh
       - name: Package iOS 12 app and check arm64 linkage
         id: package
         run: bash app.sh
+      - name: Start iPad Simulator
+        run: python3 simulate.py --prewarm
       - name: Verify both packaged ARM64 files against the iPad4,1 16H88 cache
         run: |
           python3 -m unittest -v test_imports18
