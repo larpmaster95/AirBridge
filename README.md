@@ -1,4 +1,4 @@
-# AirBridge R15 • J71 graphics bundle locations
+# AirBridge • graphics bundle locations
 
 The iPad Air Wi-Fi (iPad4,1, J71AP) runs iOS 12.5.8, build 16H88. AirBridge is investigating compatibility with iPadOS 13.1, build 17A844. This release examines the original operating system volumes without installing or loading anything on the iPad.
 
